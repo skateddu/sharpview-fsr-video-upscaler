@@ -1,6 +1,8 @@
 import type { Layout } from './layout';
 
-type Styles = Partial<Record<'position' | 'display' | 'left' | 'top' | 'width' | 'height' | 'clipPath' | 'zIndex', string>>;
+type Styles = Partial<
+  Record<'position' | 'display' | 'left' | 'top' | 'width' | 'height' | 'clipPath' | 'zIndex' | 'scale' | 'maxWidth', string>
+>;
 
 /**
  * Elements laid over a <video>: the canvas the upscaler draws on and the info label. They sit
@@ -51,8 +53,12 @@ export class Overlay {
     this.set(this.canvasEl, { display: 'none' });
   }
 
-  /** Label at a point of the containing block; null hides it. */
-  label(video: HTMLVideoElement, text: string | null, at: Point, fixed: boolean): void {
+  /**
+   * Label at a point of the containing block; null hides it. `zoom` is the visual viewport's
+   * (pinch zoom, Firefox Mini Window crops): the label is scaled back so that it keeps its size
+   * on screen, and kept within `width`, the video's width on screen in the label's CSS px.
+   */
+  label(video: HTMLVideoElement, text: string | null, at: Point, fixed: boolean, zoom = 1, width = Infinity): void {
     if (text === null) {
       this.set(this.info, { display: 'none' });
       return;
@@ -61,8 +67,10 @@ export class Overlay {
     this.set(this.info, {
       display: '',
       position: fixed ? 'fixed' : 'absolute',
-      left: `${at.x + 8}px`,
-      top: `${at.y + 8}px`,
+      left: `${at.x + 8 / zoom}px`,
+      top: `${at.y + 8 / zoom}px`,
+      scale: zoom === 1 ? '' : `${1 / zoom}`,
+      maxWidth: Number.isFinite(width) ? `${Math.max(0, width - 16)}px` : '',
     });
     if (this.info.textContent !== text) this.info.textContent = text;
   }
@@ -159,6 +167,11 @@ function createInfo(): HTMLDivElement {
     pointerEvents: 'none',
     zIndex: '2147483647',
     padding: '2px 6px',
+    boxSizing: 'border-box',
+    transformOrigin: '0 0',
+    whiteSpace: 'nowrap',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
     font: '12px/1.4 monospace',
     color: '#fff',
     background: 'rgba(0,0,0,.6)',

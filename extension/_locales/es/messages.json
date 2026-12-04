@@ -49,6 +49,10 @@
     "message": "nativo · $REASON$",
     "placeholders": { "reason": { "content": "$1" } }
   },
+  "labelNotNeeded": {
+    "message": "no hace falta (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" } }
+  },
   "labelReduced": { "message": "(reducida)" },
   "labelNoSharpening": { "message": "sin nitidez" },
   "labelDeband": { "message": "deband" },

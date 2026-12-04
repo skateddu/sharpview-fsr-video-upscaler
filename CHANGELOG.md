@@ -7,6 +7,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Firefox Mini Window** (Firefox 160+): a video cropped with "Move Section to Mini Window" is
+  zoomed by the browser, which the page does not see in `devicePixelRatio`. Sharpview now counts
+  the zoom of the visual viewport, so the crop is upscaled to the window's real resolution;
+  the same applies to pinch zoom ([#1])
+- **Info label**: it no longer grows with the Mini Window or pinch zoom, and on small videos it
+  switches to a compact text instead of spilling out of the video
+
 ## [1.4.1] - 2026-11-14
 
 ### Fixed
@@ -141,3 +150,4 @@ First release.
 [1.2.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/releases/tag/v1.0.0
+[#1]: https://github.com/skateddu/sharpview-fsr-video-upscaler/issues/1

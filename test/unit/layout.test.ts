@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateLayout, ownScale, type LayoutInput } from '../../src/content/layout.ts';
+import { evaluateLayout, fitLabel, LABEL_CHAR_PX, LABEL_SPARE_PX, ownScale, type LayoutInput } from '../../src/content/layout.ts';
 
 const base: LayoutInput = {
   videoWidth: 640,
@@ -117,4 +117,12 @@ test('scaled video: the canvas covers the enlarged content, clipped to the enlar
   assert.equal(wide.layout.content.width, 960 * 1.33);
   assert.equal(wide.layout.content.height, 540);
   assert.equal(wide.layout.scale, 3);
+});
+
+test('fitLabel: full text when it fits, compact one otherwise', () => {
+  const full = 'FSR1 · 640×360 → 1920×1080 · ×3.00 · 30/30 fps · 1.2 ms'; // 55 characters
+  const compact = 'FSR1 · ×3.00 · 30 fps';
+  assert.equal(fitLabel(full, compact, 1280), full);
+  assert.equal(fitLabel(full, compact, 55 * LABEL_CHAR_PX + LABEL_SPARE_PX), full);
+  assert.equal(fitLabel(full, compact, 320), compact);
 });

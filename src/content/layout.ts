@@ -103,3 +103,16 @@ export function ownScale(transform: string, scale: string, rotate: string): [num
   }
   return sx > 0 && sy > 0 ? [sx, sy] : null;
 }
+
+/** Average width of a character of the info label (12px monospace), in its own CSS px. */
+export const LABEL_CHAR_PX = 7.2;
+/** Horizontal padding of the label plus its margins from the video's edges. */
+export const LABEL_SPARE_PX = 12 + 16;
+
+/**
+ * The full label text if it fits in `width` (the video's width on screen, in the label's CSS
+ * px), otherwise the compact one. What still does not fit is cut with an ellipsis.
+ */
+export function fitLabel(full: string, compact: string, width: number): string {
+  return full.length * LABEL_CHAR_PX + LABEL_SPARE_PX <= width ? full : compact;
+}

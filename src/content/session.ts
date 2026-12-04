@@ -3,8 +3,8 @@ import { QUALITY_KEYS, toRenderOptions, type Settings } from '../shared/settings
 import { PERMANENT_CODES, describeStatus, type Status, type VideoStatus } from '../shared/status';
 import { t } from '../shared/i18n';
 import { log } from '../shared/log';
-import { evaluateLayout, MIN_BOX, type Layout } from './layout';
-import { Overlay, videoOrigin } from './overlay';
+import { evaluateLayout, fitLabel, MIN_BOX, type Layout } from './layout';
+import { Overlay, videoOrigin, type Point } from './overlay';
 import { FpsMeter, PerfGovernor, type GpuBudget } from './perf';
 
 /** How long a video must stay off screen before its WebGL context is released. */
@@ -80,6 +80,7 @@ export class VideoSession {
     video.addEventListener('emptied', this.onNewSource);
     video.addEventListener('resize', this.update);
     document.addEventListener('fullscreenchange', this.update);
+    window.visualViewport?.addEventListener('resize', this.update);
     this.loop.start();
     this.update();
   }
@@ -123,6 +124,7 @@ export class VideoSession {
     this.video.removeEventListener('emptied', this.onNewSource);
     this.video.removeEventListener('resize', this.update);
     document.removeEventListener('fullscreenchange', this.update);
+    window.visualViewport?.removeEventListener('resize', this.update);
     this.releaseGpu();
     this.overlay.remove();
   }
@@ -261,7 +263,8 @@ export class VideoSession {
       rotate: style.rotate,
       objectFit: style.objectFit,
       objectPosition: style.objectPosition,
-      devicePixelRatio,
+      // Pinch zoom and Firefox Mini Window crops zoom the visual viewport: not in devicePixelRatio.
+      devicePixelRatio: devicePixelRatio * viewportZoom(),
       minScale: this.settings.minScale,
       sharpenNative: this.settings.sharpenNative && this.settings.sharpness > 0,
     });
@@ -279,7 +282,8 @@ export class VideoSession {
     this.frames++;
     this.updateStats();
     if (this.gpuSlow) return { code: 'gpu-slow' };
-    this.overlay.label(v, this.settings.showInfo ? this.activeLabel(result.layout) : null, corner, fixed);
+    if (this.settings.showInfo) this.showLabel(...this.activeLabel(result.layout), corner, fixed);
+    else this.overlay.label(v, null, corner, fixed);
     return ACTIVE;
   }
 
@@ -338,7 +342,8 @@ export class VideoSession {
 
   private readonly videoFrames = () => this.video.getVideoPlaybackQuality().totalVideoFrames;
 
-  private activeLabel(layout: Layout): string {
+  /** Info label text, full and compact (for small videos, such as a Mini Window crop). */
+  private activeLabel(layout: Layout): [string, string] {
     const v = this.video;
     const s = this.settings;
     const flags = [
@@ -348,11 +353,18 @@ export class VideoSession {
       s.deband ? t('labelDeband') : '',
       s.compare ? 'A/B' : '',
     ].filter(Boolean);
-    return (
+    const scale = `×${layout.scale.toFixed(2)}`;
+    const full =
       `${flags.join(' ')} · ${v.videoWidth}×${v.videoHeight} → ${this.overlay.canvas.width}×${this.overlay.canvas.height} · ` +
-      `×${layout.scale.toFixed(2)} · ${this.meter.fps.toFixed(0)}/${this.meter.videoFps.toFixed(0)} fps · ` +
-      `${this.frameCost.toFixed(1)} ms`
-    );
+      `${scale} · ${this.meter.fps.toFixed(0)}/${this.meter.videoFps.toFixed(0)} fps · ${this.frameCost.toFixed(1)} ms`;
+    return [full, `${flags.join(' ')} · ${scale} · ${this.meter.fps.toFixed(0)} fps`];
+  }
+
+  /** The full or compact label, whichever fits the video's width on screen. */
+  private showLabel(full: string, compact: string, at: Point, fixed: boolean): void {
+    const zoom = viewportZoom();
+    const width = this.video.clientWidth * zoom;
+    this.overlay.label(this.video, fitLabel(full, compact, width), at, fixed, zoom, width);
   }
 
   /** Original video visible; with info enabled the label explains why. */
@@ -364,8 +376,9 @@ export class VideoSession {
       return;
     }
     const fixed = getComputedStyle(v).position === 'fixed';
-    const text = t('labelNative', describeStatus(status, t));
-    this.overlay.label(v, text, this.overlay.corrected(videoOrigin(v, fixed)), fixed);
+    const full = t('labelNative', describeStatus(status, t));
+    const compact = status.code === 'not-needed' ? t('labelNative', t('labelNotNeeded', [status.detail ?? '?'])) : full;
+    this.showLabel(full, compact, this.overlay.corrected(videoOrigin(v, fixed)), fixed);
   }
 
   /** Releases the WebGL context and prepares a fresh canvas for next time. */
@@ -388,4 +401,9 @@ export class VideoSession {
 
 function errorText(e: unknown): string {
   return e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+}
+
+/** Zoom of the visual viewport: pinch zoom, or the crop of a Firefox Mini Window. */
+function viewportZoom(): number {
+  return window.visualViewport?.scale ?? 1;
 }
