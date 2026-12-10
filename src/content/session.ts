@@ -3,7 +3,7 @@ import { QUALITY_KEYS, toRenderOptions, type Settings } from '../shared/settings
 import { PERMANENT_CODES, describeStatus, type Status, type VideoStatus } from '../shared/status';
 import { t } from '../shared/i18n';
 import { log } from '../shared/log';
-import { evaluateLayout, fitLabel, MIN_BOX, type Layout } from './layout';
+import { evaluateLayout, fitLabel, MIN_BOX, nativeGeometry, visibleRect, type Layout, type LayoutInput } from './layout';
 import type { Rect } from '../core/geometry';
 import { Overlay, videoOrigin } from './overlay';
 import { FpsMeter, PerfGovernor, type GpuBudget } from './perf';
@@ -252,23 +252,7 @@ export class VideoSession {
     if (document.fullscreenElement === v) return { code: 'fullscreen-video' };
 
     const style = getComputedStyle(v);
-    const result = evaluateLayout({
-      videoWidth: v.videoWidth,
-      videoHeight: v.videoHeight,
-      boxWidth: v.clientWidth,
-      boxHeight: v.clientHeight,
-      display: style.display,
-      visibility: style.visibility,
-      transform: style.transform,
-      scale: style.scale,
-      rotate: style.rotate,
-      objectFit: style.objectFit,
-      objectPosition: style.objectPosition,
-      // Pinch zoom and Firefox Mini Window crops zoom the visual viewport: not in devicePixelRatio.
-      devicePixelRatio: devicePixelRatio * viewportZoom(),
-      minScale: this.settings.minScale,
-      sharpenNative: this.settings.sharpenNative && this.settings.sharpness > 0,
-    });
+    const result = evaluateLayout(this.layoutInput(style));
     if (!result.ok) return result.status;
 
     const upscaler = this.acquireUpscaler();
@@ -286,6 +270,28 @@ export class VideoSession {
     if (this.settings.showInfo) this.showLabel(...this.activeLabel(result.layout), area, fixed);
     else this.overlay.hideLabel();
     return ACTIVE;
+  }
+
+  /** What evaluateLayout needs, from the video and its computed style. */
+  private layoutInput(style: CSSStyleDeclaration): LayoutInput {
+    const v = this.video;
+    return {
+      videoWidth: v.videoWidth,
+      videoHeight: v.videoHeight,
+      boxWidth: v.clientWidth,
+      boxHeight: v.clientHeight,
+      display: style.display,
+      visibility: style.visibility,
+      transform: style.transform,
+      scale: style.scale,
+      rotate: style.rotate,
+      objectFit: style.objectFit,
+      objectPosition: style.objectPosition,
+      // Pinch zoom and Firefox Mini Window crops zoom the visual viewport: not in devicePixelRatio.
+      devicePixelRatio: devicePixelRatio * viewportZoom(),
+      minScale: this.settings.minScale,
+      sharpenNative: this.settings.sharpenNative && this.settings.sharpness > 0,
+    };
   }
 
   /** Upscaler ready to use, or the status preventing it. */
@@ -382,10 +388,16 @@ export class VideoSession {
       this.overlay.hideLabel();
       return;
     }
-    const fixed = getComputedStyle(v).position === 'fixed';
+    const style = getComputedStyle(v);
+    const fixed = style.position === 'fixed';
     const full = t('labelNative', describeStatus(status, t));
     const compact = status.code === 'not-needed' ? t('labelNative', t('labelNotNeeded', [status.detail ?? '?'])) : full;
-    const area = { ...this.overlay.corrected(videoOrigin(v, fixed)), width: v.clientWidth, height: v.clientHeight };
+    // On the visible content, as when upscaled (letterboxing, own scale, clip); else the box.
+    const origin = this.overlay.corrected(videoOrigin(v, fixed));
+    const g = nativeGeometry(this.layoutInput(style));
+    const area = g
+      ? visibleRect({ x: origin.x + g.content.x, y: origin.y + g.content.y }, g.content, g.clip)
+      : { ...origin, width: v.clientWidth, height: v.clientHeight };
     this.showLabel(full, compact, area, fixed);
   }
 

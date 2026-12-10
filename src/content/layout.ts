@@ -56,11 +56,7 @@ export function evaluateLayout(i: LayoutInput): LayoutResult {
   if (!zoom) return no('transform');
   if (i.boxWidth < MIN_BOX || i.boxHeight < MIN_BOX) return no('too-small');
 
-  // The video's own scale enlarges its box and content alike; the canvas is not scaled, so it
-  // takes the enlarged size (where it sits on screen is measured by the overlay).
-  const [sx, sy] = zoom;
-  const c = contentRect(i.objectFit, i.videoWidth, i.videoHeight, i.boxWidth, i.boxHeight, i.objectPosition);
-  const content = { x: c.x * sx, y: c.y * sy, width: c.width * sx, height: c.height * sy };
+  const { content, clip } = geometry(i, zoom);
   const dpr = i.devicePixelRatio;
   const scale = Math.min((content.width * dpr) / i.videoWidth, (content.height * dpr) / i.videoHeight);
   const sharpenOnly = scale < i.minScale;
@@ -70,13 +66,30 @@ export function evaluateLayout(i: LayoutInput): LayoutResult {
     ok: true,
     layout: {
       content,
-      clip: clipInsets(content, i.boxWidth * sx, i.boxHeight * sy),
+      clip,
       scale,
       sharpenOnly,
       outWidth: Math.round(content.width * dpr),
       outHeight: Math.round(content.height * dpr),
     },
   };
+}
+
+/**
+ * Content rectangle and the insets that keep it inside the box, with the video's own scale
+ * (`zoom`, from ownScale). The scale enlarges box and content alike; the canvas is not scaled, so
+ * it takes the enlarged size (where it sits on screen is measured by the overlay).
+ */
+function geometry(i: LayoutInput, [sx, sy]: [number, number]): Pick<Layout, 'content' | 'clip'> {
+  const c = contentRect(i.objectFit, i.videoWidth, i.videoHeight, i.boxWidth, i.boxHeight, i.objectPosition);
+  const content = { x: c.x * sx, y: c.y * sy, width: c.width * sx, height: c.height * sy };
+  return { content, clip: clipInsets(content, i.boxWidth * sx, i.boxHeight * sy) };
+}
+
+/** Content and clip of a video shown natively, for its label; null if its transform cannot be followed. */
+export function nativeGeometry(i: LayoutInput): Pick<Layout, 'content' | 'clip'> | null {
+  const zoom = ownScale(i.transform, i.scale, i.rotate);
+  return zoom && i.videoWidth && i.videoHeight ? geometry(i, zoom) : null;
 }
 
 /**
@@ -107,8 +120,10 @@ export function ownScale(transform: string, scale: string, rotate: string): [num
 
 /** Average width of a character of the info label (12px monospace), in its own CSS px. */
 export const LABEL_CHAR_PX = 7.2;
+/** Distance of the label from the video's edges, in px on screen. */
+export const LABEL_MARGIN_PX = 8;
 /** Horizontal padding of the label plus its margins from the video's edges. */
-export const LABEL_SPARE_PX = 12 + 16;
+export const LABEL_SPARE_PX = 12 + 2 * LABEL_MARGIN_PX;
 
 /**
  * The full label text if it fits in `width` (the video's width on screen, in the label's CSS
@@ -118,21 +133,23 @@ export function fitLabel(full: string, compact: string, width: number): string {
   return full.length * LABEL_CHAR_PX + LABEL_SPARE_PX <= width ? full : compact;
 }
 
-/** Distance of the label from the video's edges, in px on screen. */
-export const LABEL_MARGIN_PX = 8;
-
-/** Where the label goes: CSS left/top of its box, then a translate and a transform-origin. */
+/** Styles that put the label in place. */
 export interface LabelPlacement {
   left: number;
   top: number;
   translate: string;
   transformOrigin: string;
+  /** 1/zoom, so that the label keeps its size on screen. */
+  scale: number;
+  /** Within the area's width on screen, less the margins (in the label's CSS px). */
+  maxWidth: number;
 }
 
 /**
  * Label in a corner of `area` (the visible part of the video, in the containing block's CSS
- * px). The anchor is the label's matching corner: a translate by -100% moves its box there
- * whatever its size, and scaling by 1/`zoom` about that corner keeps it in place.
+ * px), with `zoom` the visual viewport's (pinch zoom, Firefox Mini Window crops). The anchor is
+ * the label's matching corner: a translate by -100% moves its box there whatever its size, and
+ * scaling by 1/`zoom` about that corner keeps it in place.
  */
 export function placeLabel(area: Rect, position: InfoPosition, zoom: number): LabelPlacement {
   const margin = LABEL_MARGIN_PX / zoom;
@@ -141,7 +158,15 @@ export function placeLabel(area: Rect, position: InfoPosition, zoom: number): La
   return {
     left: right ? area.x + area.width - margin : area.x + margin,
     top: bottom ? area.y + area.height - margin : area.y + margin,
-    translate: right || bottom ? `${right ? '-100%' : '0'} ${bottom ? '-100%' : '0'}` : '',
+    translate: `${right ? '-100%' : '0'} ${bottom ? '-100%' : '0'}`,
     transformOrigin: `${right ? '100%' : '0'} ${bottom ? '100%' : '0'}`,
+    scale: 1 / zoom,
+    maxWidth: Math.max(0, area.width * zoom - 2 * LABEL_MARGIN_PX),
   };
+}
+
+/** Visible part of the content, its corner at `at`: the content less the clip insets. */
+export function visibleRect(at: { x: number; y: number }, content: Rect, clip: Layout['clip']): Rect {
+  const [ct, cr, cb, cl] = clip;
+  return { x: at.x + cl, y: at.y + ct, width: content.width - cl - cr, height: content.height - ct - cb };
 }

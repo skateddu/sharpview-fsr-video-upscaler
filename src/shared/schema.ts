@@ -7,9 +7,14 @@ export const SETTINGS_VERSION = 2;
 /** all: active everywhere except excluded sites · allowlist: only on allowed sites. */
 export type SiteMode = 'all' | 'allowlist';
 
-/** Corner of the video where the info label goes. */
-export type InfoPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
-export const INFO_POSITIONS: readonly InfoPosition[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+/** Corners of the video where the info label can go (labels are i18n keys). */
+export const INFO_POSITION_CHOICES = [
+  { value: 'top-left', labelKey: 'optionsInfoTopLeft' },
+  { value: 'top-right', labelKey: 'optionsInfoTopRight' },
+  { value: 'bottom-left', labelKey: 'optionsInfoBottomLeft' },
+  { value: 'bottom-right', labelKey: 'optionsInfoBottomRight' },
+] as const;
+export type InfoPosition = (typeof INFO_POSITION_CHOICES)[number]['value'];
 
 export interface Settings {
   version: number;
@@ -89,7 +94,7 @@ export function normalizeSettings(raw: unknown): Settings {
     deband: bool('deband'),
     showInfo: bool('showInfo'),
     infoCompact: bool('infoCompact'),
-    infoPosition: INFO_POSITIONS.includes(r.infoPosition as InfoPosition) ? (r.infoPosition as InfoPosition) : d.infoPosition,
+    infoPosition: INFO_POSITION_CHOICES.find((c) => c.value === r.infoPosition)?.value ?? d.infoPosition,
     compare: bool('compare'),
     minScale: num('minScale', 1, 4),
     sharpenNative: bool('sharpenNative'),

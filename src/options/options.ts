@@ -1,6 +1,6 @@
 import {
   DEFAULT_SETTINGS,
-  INFO_POSITIONS,
+  INFO_POSITION_CHOICES,
   MIN_SCALE_CHOICES,
   loadSettings,
   normalizeHost,
@@ -29,13 +29,7 @@ const ignored = $<HTMLElement>('ignored');
 localizePage();
 document.title = t('optionsTitle');
 for (const c of MIN_SCALE_CHOICES) minScale.add(new Option(t(c.labelKey), String(c.value)));
-const POSITION_KEYS: Record<InfoPosition, string> = {
-  'top-left': 'optionsInfoTopLeft',
-  'top-right': 'optionsInfoTopRight',
-  'bottom-left': 'optionsInfoBottomLeft',
-  'bottom-right': 'optionsInfoBottomRight',
-};
-for (const p of INFO_POSITIONS) infoPosition.add(new Option(t(POSITION_KEYS[p]), p));
+for (const c of INFO_POSITION_CHOICES) infoPosition.add(new Option(t(c.labelKey), c.value));
 
 let settings: Settings;
 let savedTimer = 0;

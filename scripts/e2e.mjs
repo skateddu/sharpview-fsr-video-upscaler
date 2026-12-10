@@ -247,7 +247,18 @@ await page.evaluate(() => window.__videoUpscaler.set({ infoCompact: true }));
 await page.waitForTimeout(300);
 const compactText = (await labelOf('contain')).text;
 expect('compact label: shorter, without the resolutions', compactText.length < fullText.length && !compactText.includes('→'), compactText);
-await page.evaluate(() => window.__videoUpscaler.set({ infoCompact: false, infoPosition: 'top-left' }));
+// Native (threshold ×4): the label stays on the picture, not in the letterbox bars.
+await page.evaluate(() => window.__videoUpscaler.set({ infoCompact: false, infoPosition: 'bottom-left', minScale: 4 }));
+await page.waitForTimeout(300);
+{
+  const v = await videoCorner(page, 'contain');
+  const l = await labelOf('contain');
+  const { y, height } = expected.contain;
+  const dy = v.y + y + height - l.bottom;
+  expect('native label: on the picture, 8 px from its bottom', Math.abs(dy - 8) <= 1 && l.text.startsWith('native'), `${dy.toFixed(1)} · ${l.text}`);
+}
+await page.evaluate(() => window.__videoUpscaler.set({ infoPosition: 'top-left', minScale: 1.05 }));
+await page.waitForTimeout(300);
 
 // Layout moved while the video is paused (no resize): realigned by the periodic check.
 await page.evaluate(() => {

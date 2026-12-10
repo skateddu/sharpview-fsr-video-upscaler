@@ -6,7 +6,9 @@ import {
   LABEL_CHAR_PX,
   LABEL_SPARE_PX,
   ownScale,
+  nativeGeometry,
   placeLabel,
+  visibleRect,
   type LayoutInput,
 } from '../../src/content/layout.ts';
 
@@ -137,17 +139,29 @@ test('fitLabel: full text when it fits, compact one otherwise', () => {
 
 test('placeLabel: each corner of the visible area, 8 px in on screen', () => {
   const area = { x: 10, y: 20, width: 400, height: 300 };
-  assert.deepEqual(placeLabel(area, 'top-left', 1), { left: 18, top: 28, translate: '', transformOrigin: '0 0' });
-  assert.deepEqual(placeLabel(area, 'top-right', 1), { left: 402, top: 28, translate: '-100% 0', transformOrigin: '100% 0' });
-  assert.deepEqual(placeLabel(area, 'bottom-left', 1), { left: 18, top: 312, translate: '0 -100%', transformOrigin: '0 100%' });
-  assert.deepEqual(placeLabel(area, 'bottom-right', 1), {
-    left: 402,
-    top: 312,
-    translate: '-100% -100%',
-    transformOrigin: '100% 100%',
-  });
-  // Zoomed 4× (Mini Window crop): the margin shrinks in CSS px so that it stays 8 px on screen.
+  const at = (position: Parameters<typeof placeLabel>[1]) => {
+    const p = placeLabel(area, position, 1);
+    return [p.left, p.top, p.translate, p.transformOrigin];
+  };
+  assert.deepEqual(at('top-left'), [18, 28, '0 0', '0 0']);
+  assert.deepEqual(at('top-right'), [402, 28, '-100% 0', '100% 0']);
+  assert.deepEqual(at('bottom-left'), [18, 312, '0 -100%', '0 100%']);
+  assert.deepEqual(at('bottom-right'), [402, 312, '-100% -100%', '100% 100%']);
+  assert.equal(placeLabel(area, 'top-left', 1).maxWidth, 400 - 16);
+  // Zoomed 4× (Mini Window crop): scaled back, 8 px from the edges and as wide as the area on screen.
   const zoomed = placeLabel(area, 'bottom-right', 4);
-  assert.equal(zoomed.left, 408);
-  assert.equal(zoomed.top, 318);
+  assert.deepEqual([zoomed.left, zoomed.top, zoomed.scale, zoomed.maxWidth], [408, 318, 0.25, 1600 - 16]);
+});
+
+test('nativeGeometry and visibleRect: the label of a native video goes on the picture, not the bars', () => {
+  // 640×360 contained in a 960×720 box: bars of 90 px above and below.
+  const g = nativeGeometry({ ...base, boxWidth: 960, boxHeight: 720 });
+  assert.ok(g);
+  assert.deepEqual(visibleRect({ x: 100 + g.content.x, y: 50 + g.content.y }, g.content, g.clip), {
+    x: 100,
+    y: 140,
+    width: 960,
+    height: 540,
+  });
+  assert.equal(nativeGeometry({ ...base, rotate: '90deg' }), null);
 });

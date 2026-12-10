@@ -1,6 +1,6 @@
 import type { Rect } from '../core/geometry';
 import type { InfoPosition } from '../shared/schema';
-import { LABEL_MARGIN_PX, placeLabel, type Layout } from './layout';
+import { placeLabel, visibleRect, type Layout } from './layout';
 
 type Styles = Partial<
   Record<
@@ -61,8 +61,7 @@ export class Overlay {
       clipPath: ct || cr || cb || cl ? `inset(${ct}px ${cr}px ${cb}px ${cl}px)` : '',
       zIndex,
     });
-    const at = this.place(video, origin.x + content.x, origin.y + content.y, content.x, content.y);
-    return { x: at.x + cl, y: at.y + ct, width: content.width - cl - cr, height: content.height - ct - cb };
+    return visibleRect(this.place(video, origin.x + content.x, origin.y + content.y, content.x, content.y), content, clip);
   }
 
   hide(): void {
@@ -78,7 +77,7 @@ export class Overlay {
    * viewport's (pinch zoom, Firefox Mini Window crops): the label is scaled back so that it
    * keeps its size on screen, and kept within the area's width.
    */
-  label(video: HTMLVideoElement, text: string, area: Rect, position: InfoPosition, fixed: boolean, zoom = 1): void {
+  label(video: HTMLVideoElement, text: string, area: Rect, position: InfoPosition, fixed: boolean, zoom: number): void {
     const at = placeLabel(area, position, zoom);
     this.attach(video);
     this.set(this.info, {
@@ -88,8 +87,8 @@ export class Overlay {
       top: `${at.top}px`,
       translate: at.translate,
       transformOrigin: at.transformOrigin,
-      scale: zoom === 1 ? '' : `${1 / zoom}`,
-      maxWidth: `${Math.max(0, area.width * zoom - 2 * LABEL_MARGIN_PX)}px`,
+      scale: at.scale === 1 ? '' : `${at.scale}`,
+      maxWidth: `${at.maxWidth}px`,
     });
     if (this.info.textContent !== text) this.info.textContent = text;
   }
