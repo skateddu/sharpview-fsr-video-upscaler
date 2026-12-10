@@ -87,6 +87,15 @@ test('normalizeSettings: deband is off when missing (saved by 1.1.0)', () => {
   assert.equal(normalizeSettings({ ...saved, deband: 1 }).deband, false);
 });
 
+test('normalizeSettings: info label options default when missing (saved by 1.4.x) or invalid', () => {
+  const { infoCompact, infoPosition, ...saved } = { ...DEFAULT_SETTINGS, infoCompact: true, infoPosition: 'bottom-right' as const };
+  assert.equal(normalizeSettings(saved).infoCompact, false);
+  assert.equal(normalizeSettings(saved).infoPosition, 'top-left');
+  assert.equal(normalizeSettings({ ...saved, infoCompact, infoPosition }).infoCompact, true);
+  assert.equal(normalizeSettings({ ...saved, infoCompact, infoPosition }).infoPosition, 'bottom-right');
+  assert.equal(normalizeSettings({ ...saved, infoPosition: 'center' }).infoPosition, 'top-left');
+});
+
 test('normalizeSettings: corrupted values → defaults or limits', () => {
   const s = normalizeSettings({
     version: 2,

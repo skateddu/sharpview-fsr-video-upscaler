@@ -7,6 +7,10 @@ export const SETTINGS_VERSION = 2;
 /** all: active everywhere except excluded sites · allowlist: only on allowed sites. */
 export type SiteMode = 'all' | 'allowlist';
 
+/** Corner of the video where the info label goes. */
+export type InfoPosition = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
+export const INFO_POSITIONS: readonly InfoPosition[] = ['top-left', 'top-right', 'bottom-left', 'bottom-right'];
+
 export interface Settings {
   version: number;
   /** Master switch. */
@@ -19,6 +23,9 @@ export interface Settings {
   deband: boolean;
   /** Label with resolution and fps on top of the video. */
   showInfo: boolean;
+  /** Always the short label text (quality, scale and fps), not only when the full one does not fit. */
+  infoCompact: boolean;
+  infoPosition: InfoPosition;
   /** A/B comparison: left half with plain bilinear. */
   compare: boolean;
   /** Minimum scale factor to activate upscaling. */
@@ -38,6 +45,8 @@ export const DEFAULT_SETTINGS: Settings = {
   denoise: true,
   deband: false,
   showInfo: false,
+  infoCompact: false,
+  infoPosition: 'top-left',
   compare: false,
   minScale: 1.05,
   sharpenNative: false,
@@ -79,6 +88,8 @@ export function normalizeSettings(raw: unknown): Settings {
     denoise: bool('denoise'),
     deband: bool('deband'),
     showInfo: bool('showInfo'),
+    infoCompact: bool('infoCompact'),
+    infoPosition: INFO_POSITIONS.includes(r.infoPosition as InfoPosition) ? (r.infoPosition as InfoPosition) : d.infoPosition,
     compare: bool('compare'),
     minScale: num('minScale', 1, 4),
     sharpenNative: bool('sharpenNative'),

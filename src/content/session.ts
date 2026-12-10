@@ -4,7 +4,8 @@ import { PERMANENT_CODES, describeStatus, type Status, type VideoStatus } from '
 import { t } from '../shared/i18n';
 import { log } from '../shared/log';
 import { evaluateLayout, fitLabel, MIN_BOX, type Layout } from './layout';
-import { Overlay, videoOrigin, type Point } from './overlay';
+import type { Rect } from '../core/geometry';
+import { Overlay, videoOrigin } from './overlay';
 import { FpsMeter, PerfGovernor, type GpuBudget } from './perf';
 
 /** How long a video must stay off screen before its WebGL context is released. */
@@ -274,7 +275,7 @@ export class VideoSession {
     if (!(upscaler instanceof Upscaler)) return upscaler;
 
     const fixed = style.position === 'fixed';
-    const corner = this.overlay.show(v, result.layout, videoOrigin(v, fixed), fixed, style.zIndex === 'auto' ? '' : style.zIndex);
+    const area = this.overlay.show(v, result.layout, videoOrigin(v, fixed), fixed, style.zIndex === 'auto' ? '' : style.zIndex);
     this.sharpenOnly = result.layout.sharpenOnly;
     const error = this.draw(upscaler, result.layout);
     if (error) return error;
@@ -282,8 +283,8 @@ export class VideoSession {
     this.frames++;
     this.updateStats();
     if (this.gpuSlow) return { code: 'gpu-slow' };
-    if (this.settings.showInfo) this.showLabel(...this.activeLabel(result.layout), corner, fixed);
-    else this.overlay.label(v, null, corner, fixed);
+    if (this.settings.showInfo) this.showLabel(...this.activeLabel(result.layout), area, fixed);
+    else this.overlay.hideLabel();
     return ACTIVE;
   }
 
@@ -365,11 +366,12 @@ export class VideoSession {
     return [full, `${flags.join(' ')} · ${scale} · ${this.meter.fps.toFixed(0)} fps`];
   }
 
-  /** The full or compact label, whichever fits the video's width on screen. */
-  private showLabel(full: string, compact: string, at: Point, fixed: boolean): void {
+  /** The compact label if chosen, otherwise whichever fits the video's width on screen. */
+  private showLabel(full: string, compact: string, area: Rect, fixed: boolean): void {
+    const s = this.settings;
     const zoom = viewportZoom();
-    const width = this.video.clientWidth * zoom;
-    this.overlay.label(this.video, fitLabel(full, compact, width), at, fixed, zoom, width);
+    const text = s.infoCompact ? compact : fitLabel(full, compact, area.width * zoom);
+    this.overlay.label(this.video, text, area, s.infoPosition, fixed, zoom);
   }
 
   /** Original video visible; with info enabled the label explains why. */
@@ -377,13 +379,14 @@ export class VideoSession {
     this.overlay.hide();
     const v = this.video;
     if (!this.settings.showInfo || !this.isRelevant()) {
-      this.overlay.label(v, null, { x: 0, y: 0 }, false);
+      this.overlay.hideLabel();
       return;
     }
     const fixed = getComputedStyle(v).position === 'fixed';
     const full = t('labelNative', describeStatus(status, t));
     const compact = status.code === 'not-needed' ? t('labelNative', t('labelNotNeeded', [status.detail ?? '?'])) : full;
-    this.showLabel(full, compact, this.overlay.corrected(videoOrigin(v, fixed)), fixed);
+    const area = { ...this.overlay.corrected(videoOrigin(v, fixed)), width: v.clientWidth, height: v.clientHeight };
+    this.showLabel(full, compact, area, fixed);
   }
 
   /** Releases the WebGL context and prepares a fresh canvas for next time. */

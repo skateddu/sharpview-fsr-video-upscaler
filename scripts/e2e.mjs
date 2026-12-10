@@ -225,6 +225,30 @@ await page.waitForTimeout(300);
 state = await debug();
 expect('sharpen native off → native again', !state.small.active && state.small.code === 'not-needed', why(state.small));
 
+// Info label: in each corner of the visible content, 8 px in; compact text when chosen.
+const labelOf = (id) => page.evaluate((id) => {
+  const info = document.getElementById(id).nextElementSibling?.nextElementSibling;
+  if (!info?.hasAttribute('data-video-upscaler')) return null;
+  const r = info.getBoundingClientRect();
+  return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, text: info.textContent };
+}, id);
+for (const position of ['top-left', 'top-right', 'bottom-left', 'bottom-right']) {
+  await page.evaluate((p) => window.__videoUpscaler.set({ infoPosition: p }), position);
+  await page.waitForTimeout(300);
+  const c = (await debug()).contain.canvasRect;
+  const l = await labelOf('contain');
+  const [v, h] = position.split('-');
+  const dx = h === 'left' ? l.x - c.x : c.x + c.width - l.right;
+  const dy = v === 'top' ? l.y - c.y : c.y + c.height - l.bottom;
+  expect(`label ${position}: 8 px from the corner`, Math.abs(dx - 8) <= 1 && Math.abs(dy - 8) <= 1, `${dx.toFixed(1)}, ${dy.toFixed(1)}`);
+}
+const fullText = (await labelOf('contain')).text;
+await page.evaluate(() => window.__videoUpscaler.set({ infoCompact: true }));
+await page.waitForTimeout(300);
+const compactText = (await labelOf('contain')).text;
+expect('compact label: shorter, without the resolutions', compactText.length < fullText.length && !compactText.includes('→'), compactText);
+await page.evaluate(() => window.__videoUpscaler.set({ infoCompact: false, infoPosition: 'top-left' }));
+
 // Layout moved while the video is paused (no resize): realigned by the periodic check.
 await page.evaluate(() => {
   document.getElementById('contain').pause();

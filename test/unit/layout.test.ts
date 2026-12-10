@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateLayout, fitLabel, LABEL_CHAR_PX, LABEL_SPARE_PX, ownScale, type LayoutInput } from '../../src/content/layout.ts';
+import {
+  evaluateLayout,
+  fitLabel,
+  LABEL_CHAR_PX,
+  LABEL_SPARE_PX,
+  ownScale,
+  placeLabel,
+  type LayoutInput,
+} from '../../src/content/layout.ts';
 
 const base: LayoutInput = {
   videoWidth: 640,
@@ -125,4 +133,21 @@ test('fitLabel: full text when it fits, compact one otherwise', () => {
   assert.equal(fitLabel(full, compact, 1280), full);
   assert.equal(fitLabel(full, compact, 55 * LABEL_CHAR_PX + LABEL_SPARE_PX), full);
   assert.equal(fitLabel(full, compact, 320), compact);
+});
+
+test('placeLabel: each corner of the visible area, 8 px in on screen', () => {
+  const area = { x: 10, y: 20, width: 400, height: 300 };
+  assert.deepEqual(placeLabel(area, 'top-left', 1), { left: 18, top: 28, translate: '', transformOrigin: '0 0' });
+  assert.deepEqual(placeLabel(area, 'top-right', 1), { left: 402, top: 28, translate: '-100% 0', transformOrigin: '100% 0' });
+  assert.deepEqual(placeLabel(area, 'bottom-left', 1), { left: 18, top: 312, translate: '0 -100%', transformOrigin: '0 100%' });
+  assert.deepEqual(placeLabel(area, 'bottom-right', 1), {
+    left: 402,
+    top: 312,
+    translate: '-100% -100%',
+    transformOrigin: '100% 100%',
+  });
+  // Zoomed 4× (Mini Window crop): the margin shrinks in CSS px so that it stays 8 px on screen.
+  const zoomed = placeLabel(area, 'bottom-right', 4);
+  assert.equal(zoomed.left, 408);
+  assert.equal(zoomed.top, 318);
 });

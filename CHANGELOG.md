@@ -7,6 +7,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Info label options** (options page → Info on the video): the label can go in any corner of
+  the video, and can always use the compact text (quality, magnification and fps) instead of the
+  full one ([#3])
+
 ### Fixed
 
 - **`privacy.resistFingerprinting` in browsers with Tor Browser's patches**: videos stopped with
@@ -162,3 +168,4 @@ First release.
 [1.0.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/releases/tag/v1.0.0
 [#1]: https://github.com/skateddu/sharpview-fsr-video-upscaler/issues/1
 [#2]: https://github.com/skateddu/sharpview-fsr-video-upscaler/issues/2
+[#3]: https://github.com/skateddu/sharpview-fsr-video-upscaler/issues/3

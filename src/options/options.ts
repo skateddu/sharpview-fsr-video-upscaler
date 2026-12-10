@@ -1,10 +1,12 @@
 import {
   DEFAULT_SETTINGS,
+  INFO_POSITIONS,
   MIN_SCALE_CHOICES,
   loadSettings,
   normalizeHost,
   onSettingsChanged,
   saveSettings,
+  type InfoPosition,
   type Settings,
   type SiteMode,
 } from '../shared/settings';
@@ -19,12 +21,21 @@ const blocked = $<HTMLTextAreaElement>('blockedSites');
 const allowed = $<HTMLTextAreaElement>('allowedSites');
 const minScale = $<HTMLSelectElement>('minScale');
 const sharpenNative = $<HTMLInputElement>('sharpenNative');
+const infoPosition = $<HTMLSelectElement>('infoPosition');
+const infoCompact = $<HTMLInputElement>('infoCompact');
 const saved = $<HTMLElement>('saved');
 const ignored = $<HTMLElement>('ignored');
 
 localizePage();
 document.title = t('optionsTitle');
 for (const c of MIN_SCALE_CHOICES) minScale.add(new Option(t(c.labelKey), String(c.value)));
+const POSITION_KEYS: Record<InfoPosition, string> = {
+  'top-left': 'optionsInfoTopLeft',
+  'top-right': 'optionsInfoTopRight',
+  'bottom-left': 'optionsInfoBottomLeft',
+  'bottom-right': 'optionsInfoBottomRight',
+};
+for (const p of INFO_POSITIONS) infoPosition.add(new Option(t(POSITION_KEYS[p]), p));
 
 let settings: Settings;
 let savedTimer = 0;
@@ -41,6 +52,8 @@ function render(): void {
   if (![...minScale.options].some((opt) => opt.value === value)) minScale.add(new Option(`×${value}`, value));
   minScale.value = value;
   sharpenNative.checked = settings.sharpenNative;
+  infoPosition.value = settings.infoPosition;
+  infoCompact.checked = settings.infoCompact;
 }
 
 async function save(patch: Partial<Settings>): Promise<void> {
@@ -65,6 +78,8 @@ blocked.addEventListener('change', () => save({ blockedSites: parseList(blocked.
 allowed.addEventListener('change', () => save({ allowedSites: parseList(allowed.value) }));
 minScale.addEventListener('change', () => save({ minScale: Number(minScale.value) }));
 sharpenNative.addEventListener('change', () => save({ sharpenNative: sharpenNative.checked }));
+infoPosition.addEventListener('change', () => save({ infoPosition: infoPosition.value as InfoPosition }));
+infoCompact.addEventListener('change', () => save({ infoCompact: infoCompact.checked }));
 $('reset').addEventListener('click', () => {
   if (confirm(t('optionsResetConfirm'))) save({ ...DEFAULT_SETTINGS });
 });

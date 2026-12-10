@@ -1,7 +1,23 @@
-import type { Layout } from './layout';
+import type { Rect } from '../core/geometry';
+import type { InfoPosition } from '../shared/schema';
+import { LABEL_MARGIN_PX, placeLabel, type Layout } from './layout';
 
 type Styles = Partial<
-  Record<'position' | 'display' | 'left' | 'top' | 'width' | 'height' | 'clipPath' | 'zIndex' | 'scale' | 'maxWidth', string>
+  Record<
+    | 'position'
+    | 'display'
+    | 'left'
+    | 'top'
+    | 'width'
+    | 'height'
+    | 'clipPath'
+    | 'zIndex'
+    | 'scale'
+    | 'translate'
+    | 'transformOrigin'
+    | 'maxWidth',
+    string
+  >
 >;
 
 /**
@@ -31,9 +47,9 @@ export class Overlay {
   /**
    * Shows the canvas over the video's content and aligns it with what is measured on screen.
    * `origin`: corner of the content box in the containing block (or the viewport if fixed).
-   * Returns the position of the visible corner, where the label goes.
+   * Returns the visible part of the content, where the label goes.
    */
-  show(video: HTMLVideoElement, layout: Layout, origin: Point, fixed: boolean, zIndex: string): Point {
+  show(video: HTMLVideoElement, layout: Layout, origin: Point, fixed: boolean, zIndex: string): Rect {
     const { content, clip } = layout;
     const [ct, cr, cb, cl] = clip;
     this.attach(video);
@@ -46,31 +62,34 @@ export class Overlay {
       zIndex,
     });
     const at = this.place(video, origin.x + content.x, origin.y + content.y, content.x, content.y);
-    return { x: at.x + cl, y: at.y + ct };
+    return { x: at.x + cl, y: at.y + ct, width: content.width - cl - cr, height: content.height - ct - cb };
   }
 
   hide(): void {
     this.set(this.canvasEl, { display: 'none' });
   }
 
+  hideLabel(): void {
+    this.set(this.info, { display: 'none' });
+  }
+
   /**
-   * Label at a point of the containing block; null hides it. `zoom` is the visual viewport's
-   * (pinch zoom, Firefox Mini Window crops): the label is scaled back so that it keeps its size
-   * on screen, and kept within `width`, the video's width on screen in the label's CSS px.
+   * Label in a corner of `area`, a rectangle of the containing block. `zoom` is the visual
+   * viewport's (pinch zoom, Firefox Mini Window crops): the label is scaled back so that it
+   * keeps its size on screen, and kept within the area's width.
    */
-  label(video: HTMLVideoElement, text: string | null, at: Point, fixed: boolean, zoom = 1, width = Infinity): void {
-    if (text === null) {
-      this.set(this.info, { display: 'none' });
-      return;
-    }
+  label(video: HTMLVideoElement, text: string, area: Rect, position: InfoPosition, fixed: boolean, zoom = 1): void {
+    const at = placeLabel(area, position, zoom);
     this.attach(video);
     this.set(this.info, {
       display: '',
       position: fixed ? 'fixed' : 'absolute',
-      left: `${at.x + 8 / zoom}px`,
-      top: `${at.y + 8 / zoom}px`,
+      left: `${at.left}px`,
+      top: `${at.top}px`,
+      translate: at.translate,
+      transformOrigin: at.transformOrigin,
       scale: zoom === 1 ? '' : `${1 / zoom}`,
-      maxWidth: Number.isFinite(width) ? `${Math.max(0, width - 16)}px` : '',
+      maxWidth: `${Math.max(0, area.width * zoom - 2 * LABEL_MARGIN_PX)}px`,
     });
     if (this.info.textContent !== text) this.info.textContent = text;
   }
@@ -168,7 +187,6 @@ function createInfo(): HTMLDivElement {
     zIndex: '2147483647',
     padding: '2px 6px',
     boxSizing: 'border-box',
-    transformOrigin: '0 0',
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',

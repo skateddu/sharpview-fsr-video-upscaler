@@ -1,5 +1,6 @@
 // Upscaling eligibility and geometry of a <video>. Pure logic, tested with node --test.
 import { clipInsets, contentRect, type Rect } from '../core/geometry.ts';
+import type { InfoPosition } from '../shared/schema.ts';
 import type { Status } from '../shared/status.ts';
 
 /** Videos smaller than this (CSS px) are previews, ads or trackers: ignored. */
@@ -115,4 +116,32 @@ export const LABEL_SPARE_PX = 12 + 16;
  */
 export function fitLabel(full: string, compact: string, width: number): string {
   return full.length * LABEL_CHAR_PX + LABEL_SPARE_PX <= width ? full : compact;
+}
+
+/** Distance of the label from the video's edges, in px on screen. */
+export const LABEL_MARGIN_PX = 8;
+
+/** Where the label goes: CSS left/top of its box, then a translate and a transform-origin. */
+export interface LabelPlacement {
+  left: number;
+  top: number;
+  translate: string;
+  transformOrigin: string;
+}
+
+/**
+ * Label in a corner of `area` (the visible part of the video, in the containing block's CSS
+ * px). The anchor is the label's matching corner: a translate by -100% moves its box there
+ * whatever its size, and scaling by 1/`zoom` about that corner keeps it in place.
+ */
+export function placeLabel(area: Rect, position: InfoPosition, zoom: number): LabelPlacement {
+  const margin = LABEL_MARGIN_PX / zoom;
+  const right = position.endsWith('right');
+  const bottom = position.startsWith('bottom');
+  return {
+    left: right ? area.x + area.width - margin : area.x + margin,
+    top: bottom ? area.y + area.height - margin : area.y + margin,
+    translate: right || bottom ? `${right ? '-100%' : '0'} ${bottom ? '-100%' : '0'}` : '',
+    transformOrigin: `${right ? '100%' : '0'} ${bottom ? '100%' : '0'}`,
+  };
 }

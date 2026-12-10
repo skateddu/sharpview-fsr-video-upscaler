@@ -207,12 +207,20 @@ for (const scheme of ['light', 'dark']) {
   await page.check('#sharpenNative');
   expect('options: sharpen native saved', (await settingsOf(page)).sharpenNative === true);
 
+  expect('options: four label positions', (await page.locator('#infoPosition option').count()) === 4);
+  await page.selectOption('#infoPosition', 'bottom-right');
+  expect('options: label position saved', (await settingsOf(page)).infoPosition === 'bottom-right');
+  await page.check('#infoCompact');
+  expect('options: compact label saved', (await settingsOf(page)).infoCompact === true);
+
   page.once('dialog', (d) => d.accept());
   await page.click('#reset');
   await page.waitForTimeout(200);
   s = await settingsOf(page);
   expect('options: reset', s.siteMode === 'all' && s.blockedSites.length === 0 && s.minScale === 1.05 && !s.sharpenNative);
   expect('options: reset unchecks sharpen native', !(await page.isChecked('#sharpenNative')));
+  expect('options: reset restores the label', s.infoPosition === 'top-left' && !s.infoCompact);
+  expect('options: reset shows the label position', (await page.inputValue('#infoPosition')) === 'top-left');
   expect('options: no errors', errors.length === 0, errors.join(' | '));
   await context.close();
 }
