@@ -7,11 +7,18 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-10
+
 ### Added
 
 - **Info label options** (options page → Info on the video): the label can go in any corner of
   the video, and can always use the compact text (quality, magnification and fps) instead of the
   full one ([#3])
+
+### Changed
+
+- The info label of a video shown natively sits on the picture, as when it is upscaled, instead
+  of the video's box: no longer in the letterbox bars
 
 ### Fixed
 
@@ -158,7 +165,8 @@ First release.
 - **Tests**: unit (node --test), rendering regression against reference images, end-to-end on a
   fixture with 13 layouts, popup and options in English and Italian; CI on GitHub Actions
 
-[Unreleased]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.3.0...v1.4.0
