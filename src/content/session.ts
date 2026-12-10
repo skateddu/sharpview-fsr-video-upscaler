@@ -312,21 +312,26 @@ export class VideoSession {
       canvas.width = outW;
       canvas.height = outH;
     }
+    const t0 = performance.now();
     try {
-      const t0 = performance.now();
       upscaler.render(v, v.videoWidth, v.videoHeight, layout.sharpenOnly ? this.sharpenOptions : this.options);
-      if (this.measureNext) {
-        // Synchronous wait on the GPU once per window: the real cost of our work.
-        upscaler.finish();
-        this.frameCost = performance.now() - t0;
-        this.measureNext = false;
-      }
-      return null;
     } catch (e) {
       // Checked by name: the error may come from another compartment, where instanceof fails.
       if ((e as { name?: unknown } | null)?.name === 'SecurityError') return this.fail({ code: 'cross-origin' });
       return this.fail({ code: 'render-error', detail: errorText(e) });
     }
+    if (this.measureNext) {
+      this.measureNext = false;
+      // Synchronous wait on the GPU once per window: the real cost of our work. A failed
+      // measurement only leaves the previous cost: the frame is drawn all the same.
+      try {
+        upscaler.finish();
+        this.frameCost = performance.now() - t0;
+      } catch (e) {
+        log(`#${this.id} cannot measure the frame cost:`, errorText(e));
+      }
+    }
+    return null;
   }
 
   private updateStats(): void {

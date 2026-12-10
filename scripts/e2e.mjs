@@ -58,6 +58,13 @@ const { server: other, base: otherUrl } = await serve({ '/sample.webm': SAMPLE }
 const crossUrl = `${otherUrl}sample.webm`;
 
 const context = await browser.newContext({ viewport: { width: 1600, height: 5000 }, deviceScaleFactor: 2 });
+// As with privacy.resistFingerprinting (issue #2): reading pixels back is refused, so rendering
+// must never depend on it.
+await context.addInitScript(() => {
+  WebGL2RenderingContext.prototype.readPixels = () => {
+    throw new DOMException('Operation is not supported', 'NotSupportedError');
+  };
+});
 const page = await context.newPage();
 const errors = trackErrors(page, pageUrl);
 

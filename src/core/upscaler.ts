@@ -203,7 +203,7 @@ export class Upscaler {
 
   /**
    * Measures the average cost per frame (upload + passes) by rendering `frames` times.
-   * readPixels forces synchronization with the GPU.
+   * finish() forces synchronization with the GPU.
    */
   benchmark(source: TexImageSource, srcW: number, srcH: number, opts: RenderOptions, frames = 120): number {
     if (opts.mode === 'anime4k') this.warmUp();
@@ -219,10 +219,13 @@ export class Upscaler {
     this.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
-  /** Waits until the GPU has completed the submitted commands (by reading one pixel). */
+  /**
+   * Waits until the GPU has completed the submitted commands. gl.finish() blocks in Firefox (its
+   * time grows with the work like a readPixels'), and unlike readPixels it is not refused by
+   * browsers with Tor Browser's resistFingerprinting patches.
+   */
   finish(): void {
-    const px = new Uint8Array(4);
-    this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, px);
+    this.gl.finish();
   }
 
   private init(): void {

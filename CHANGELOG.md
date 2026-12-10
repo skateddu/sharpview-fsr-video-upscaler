@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`privacy.resistFingerprinting` in browsers with Tor Browser's patches**: videos stopped with
+  "Rendering error (NotSupportedError)", because the frame cost was measured by reading a pixel
+  back, which those browsers refuse in that mode. The GPU is now waited for with `gl.finish()`,
+  and a failed measurement no longer stops rendering ([#2])
+
 ## [1.4.2] - 2026-12-04
 
 ### Fixed
@@ -154,3 +161,4 @@ First release.
 [1.1.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/releases/tag/v1.0.0
 [#1]: https://github.com/skateddu/sharpview-fsr-video-upscaler/issues/1
+[#2]: https://github.com/skateddu/sharpview-fsr-video-upscaler/issues/2
