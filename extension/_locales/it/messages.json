@@ -53,6 +53,10 @@
     "message": "non serve (×$SCALE$)",
     "placeholders": { "scale": { "content": "$1" } }
   },
+  "labelBelowThreshold": {
+    "message": "sotto soglia (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" } }
+  },
   "labelReduced": { "message": "(ridotta)" },
   "labelNoSharpening": { "message": "senza nitidezza" },
   "labelDeband": { "message": "deband" },
@@ -68,8 +72,12 @@
   "statusTransform": { "message": "Video ruotato o specchiato via CSS: non supportato" },
   "statusFullscreenVideo": { "message": "Schermo intero del solo video: non supportato" },
   "statusNotNeeded": {
-    "message": "Non serve: il video è già grande quanto il player (×$SCALE$)",
-    "placeholders": { "scale": { "content": "$1" } }
+    "message": "Non serve: il video è $VIDEO$ ed è mostrato su $SCREEN$ pixel dello schermo (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" }, "video": { "content": "$2" }, "screen": { "content": "$3" } }
+  },
+  "statusBelowThreshold": {
+    "message": "Ingrandito solo ×$SCALE$, sotto la soglia di attivazione (×$THRESHOLD$)",
+    "placeholders": { "scale": { "content": "$1" }, "threshold": { "content": "$2" } }
   },
   "statusBudget": { "message": "Troppi video attivi nella pagina" },
   "statusContextLost": { "message": "Scheda video temporaneamente non disponibile" },

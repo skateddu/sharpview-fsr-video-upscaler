@@ -53,6 +53,10 @@
     "message": "inutile (×$SCALE$)",
     "placeholders": { "scale": { "content": "$1" } }
   },
+  "labelBelowThreshold": {
+    "message": "sous le seuil (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" } }
+  },
   "labelReduced": { "message": "(réduite)" },
   "labelNoSharpening": { "message": "sans netteté" },
   "labelDeband": { "message": "deband" },
@@ -68,8 +72,12 @@
   "statusTransform": { "message": "Vidéo pivotée ou inversée en CSS : non prise en charge" },
   "statusFullscreenVideo": { "message": "Plein écran du seul élément vidéo : non pris en charge" },
   "statusNotNeeded": {
-    "message": "Inutile : la vidéo est déjà aussi grande que le lecteur (×$SCALE$)",
-    "placeholders": { "scale": { "content": "$1" } }
+    "message": "Inutile : la vidéo fait $VIDEO$ et s’affiche sur $SCREEN$ pixels d’écran (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" }, "video": { "content": "$2" }, "screen": { "content": "$3" } }
+  },
+  "statusBelowThreshold": {
+    "message": "Agrandie seulement ×$SCALE$, sous le seuil d’activation (×$THRESHOLD$)",
+    "placeholders": { "scale": { "content": "$1" }, "threshold": { "content": "$2" } }
   },
   "statusBudget": { "message": "Trop de vidéos actives sur la page" },
   "statusContextLost": { "message": "Carte graphique temporairement indisponible" },

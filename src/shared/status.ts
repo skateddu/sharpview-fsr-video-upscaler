@@ -16,8 +16,10 @@ const MESSAGES = {
   'too-small': { key: 'statusTooSmall', detail: 'none' },
   transform: { key: 'statusTransform', detail: 'none' },
   'fullscreen-video': { key: 'statusFullscreenVideo', detail: 'none' },
-  /** Scale below the threshold: detail = scale with two decimals. */
+  /** Shown at most at its resolution: detail = scale with two decimals; args = video and screen size. */
   'not-needed': { key: 'statusNotNeeded', detail: 'substitution' },
+  /** Enlarged, but less than the activation threshold: detail = scale; args = threshold. */
+  'below-threshold': { key: 'statusBelowThreshold', detail: 'substitution' },
   budget: { key: 'statusBudget', detail: 'none' },
   'context-lost': { key: 'statusContextLost', detail: 'none' },
   /** The GPU could not keep up even with the lightest quality. */
@@ -41,6 +43,8 @@ export const PERMANENT_CODES: ReadonlySet<StatusCode> = new Set(['drm', 'cross-o
 export interface Status {
   code: StatusCode;
   detail?: string;
+  /** More placeholders of the message, after the detail's. */
+  args?: string[];
 }
 
 /** State of a video, as seen by the popup, tests and diagnostics. */
@@ -77,9 +81,9 @@ export interface StatusMessage {
 }
 
 /** Localized message for a status (see describeStatus in the UI). */
-export function statusMessage({ code, detail }: Status): StatusMessage {
+export function statusMessage({ code, detail, args = [] }: Status): StatusMessage {
   const { key, detail: use } = MESSAGES[code];
-  if (use === 'substitution') return { key, substitutions: [detail ?? '?'] };
+  if (use === 'substitution') return { key, substitutions: [detail ?? '?', ...args] };
   if (use === 'suffix') return { key, detail };
   return { key };
 }

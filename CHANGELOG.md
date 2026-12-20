@@ -7,6 +7,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- **Clearer "Not needed" message**: it read as if the video were as large as the player's box.
+  It now gives the video's resolution and the screen pixels it is shown on (e.g. "the video is
+  1280×720 and is shown on 794×447 screen pixels"). A video enlarged by less than the activation
+  threshold chosen in the options gets its own message instead, as it is not "not needed"
+
 ## [1.5.0] - 2026-12-10
 
 ### Added

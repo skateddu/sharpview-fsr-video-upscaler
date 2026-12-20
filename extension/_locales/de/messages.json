@@ -53,6 +53,10 @@
     "message": "nicht nötig (×$SCALE$)",
     "placeholders": { "scale": { "content": "$1" } }
   },
+  "labelBelowThreshold": {
+    "message": "unter der Schwelle (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" } }
+  },
   "labelReduced": { "message": "(reduziert)" },
   "labelNoSharpening": { "message": "ohne Schärfung" },
   "labelDeband": { "message": "Deband" },
@@ -68,8 +72,12 @@
   "statusTransform": { "message": "Video per CSS gedreht oder gespiegelt: nicht unterstützt" },
   "statusFullscreenVideo": { "message": "Vollbild nur des Video-Elements: nicht unterstützt" },
   "statusNotNeeded": {
-    "message": "Nicht nötig: Das Video ist schon so groß wie der Player (×$SCALE$)",
-    "placeholders": { "scale": { "content": "$1" } }
+    "message": "Nicht nötig: Das Video hat $VIDEO$ und wird auf $SCREEN$ Bildschirmpixeln angezeigt (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" }, "video": { "content": "$2" }, "screen": { "content": "$3" } }
+  },
+  "statusBelowThreshold": {
+    "message": "Nur ×$SCALE$ vergrößert, unter der Aktivierungsschwelle (×$THRESHOLD$)",
+    "placeholders": { "scale": { "content": "$1" }, "threshold": { "content": "$2" } }
   },
   "statusBudget": { "message": "Zu viele aktive Videos auf der Seite" },
   "statusContextLost": { "message": "Grafikkarte vorübergehend nicht verfügbar" },

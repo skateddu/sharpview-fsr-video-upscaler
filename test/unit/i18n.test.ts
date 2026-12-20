@@ -70,7 +70,10 @@ test('every status code and activation threshold has a message', () => {
 
 test('the fallback translator fills placeholders like browser.i18n', async () => {
   const { t } = await import('../../src/shared/i18n.ts');
-  assert.equal(t('statusNotNeeded', ['0.62']), 'Not needed: the video is already as large as the player (×0.62)');
+  assert.equal(
+    t('statusNotNeeded', ['0.62', '1280×720', '794×447']),
+    'Not needed: the video is 1280×720 and is shown on 794×447 screen pixels (×0.62)',
+  );
   assert.equal(t('labelNative', 'Loading…'), 'native · Loading…');
   assert.equal(t('popupQuality'), 'Quality');
   assert.equal(t('noSuchKey'), 'noSuchKey');

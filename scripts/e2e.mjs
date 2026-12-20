@@ -203,7 +203,7 @@ await page.evaluate(() => window.__videoUpscaler.set({ compare: false }));
 await page.evaluate(() => window.__videoUpscaler.set({ minScale: 4 }));
 await page.waitForTimeout(300);
 state = await debug();
-expect('threshold ×4 → native', !state.contain.active && state.contain.code === 'not-needed' && state.contain.detail === '3.00', why(state.contain));
+expect('threshold ×4 → native, below the threshold', !state.contain.active && state.contain.code === 'below-threshold' && state.contain.detail === '3.00', why(state.contain));
 await page.evaluate(() => window.__videoUpscaler.set({ minScale: 1.05 }));
 await page.waitForTimeout(300);
 state = await debug();

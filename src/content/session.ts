@@ -1,6 +1,6 @@
 import { Upscaler, FrameLoop, lowerQuality, type Quality, type RenderOptions } from '../core';
 import { QUALITY_KEYS, toRenderOptions, type Settings } from '../shared/settings';
-import { PERMANENT_CODES, describeStatus, type Status, type VideoStatus } from '../shared/status';
+import { PERMANENT_CODES, describeStatus, type Status, type StatusCode, type VideoStatus } from '../shared/status';
 import { t } from '../shared/i18n';
 import { log } from '../shared/log';
 import { evaluateLayout, fitLabel, MIN_BOX, nativeGeometry, visibleRect, type Layout, type LayoutInput } from './layout';
@@ -391,7 +391,8 @@ export class VideoSession {
     const style = getComputedStyle(v);
     const fixed = style.position === 'fixed';
     const full = t('labelNative', describeStatus(status, t));
-    const compact = status.code === 'not-needed' ? t('labelNative', t('labelNotNeeded', [status.detail ?? '?'])) : full;
+    const short = SHORT_NATIVE_KEYS[status.code];
+    const compact = short ? t('labelNative', t(short, [status.detail ?? '?'])) : full;
     // On the visible content, as when upscaled (letterboxing, own scale, clip); else the box.
     const origin = this.overlay.corrected(videoOrigin(v, fixed));
     const g = nativeGeometry(this.layoutInput(style));
@@ -424,6 +425,12 @@ function errorText(e: unknown): string {
 }
 
 /** Zoom of the visual viewport: pinch zoom, or the crop of a Firefox Mini Window. */
+/** Short text of the native label, for statuses whose full message does not fit small videos. */
+const SHORT_NATIVE_KEYS: Partial<Record<StatusCode, string>> = {
+  'not-needed': 'labelNotNeeded',
+  'below-threshold': 'labelBelowThreshold',
+};
+
 function viewportZoom(): number {
   return window.visualViewport?.scale ?? 1;
 }

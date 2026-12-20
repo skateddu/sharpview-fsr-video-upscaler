@@ -13,6 +13,10 @@ test('every code has its own message key', () => {
 
 test('details reach the message', () => {
   assert.equal(describeStatus({ code: 'not-needed', detail: '0.62' }, fakeT), 'statusNotNeeded[0.62]');
+  assert.equal(
+    describeStatus({ code: 'not-needed', detail: '0.62', args: ['1280×720', '794×447'] }, fakeT),
+    'statusNotNeeded[0.62,1280×720,794×447]',
+  );
   assert.equal(describeStatus({ code: 'webgl-error', detail: 'WebGL2 not available' }, fakeT), 'statusWebglError (WebGL2 not available)');
   assert.equal(describeStatus({ code: 'render-error' }, fakeT), 'statusRenderError');
   assert.equal(describeStatus({ code: 'drm', detail: 'ignored' }, fakeT), 'statusDrm');

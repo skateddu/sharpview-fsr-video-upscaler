@@ -50,7 +50,10 @@ export interface Layout {
 export type LayoutResult = { ok: true; layout: Layout } | { ok: false; status: Status };
 
 export function evaluateLayout(i: LayoutInput): LayoutResult {
-  const no = (code: Status['code'], detail?: string): LayoutResult => ({ ok: false, status: { code, detail } });
+  const no = (code: Status['code'], detail?: string, args?: string[]): LayoutResult => ({
+    ok: false,
+    status: args ? { code, detail, args } : { code, detail },
+  });
   if (i.display === 'none' || i.visibility === 'hidden') return no('hidden');
   const zoom = ownScale(i.transform, i.scale, i.rotate);
   if (!zoom) return no('transform');
@@ -60,7 +63,13 @@ export function evaluateLayout(i: LayoutInput): LayoutResult {
   const dpr = i.devicePixelRatio;
   const scale = Math.min((content.width * dpr) / i.videoWidth, (content.height * dpr) / i.videoHeight);
   const sharpenOnly = scale < i.minScale;
-  if (sharpenOnly && !(i.sharpenNative && scale >= MIN_SHARPEN_SCALE)) return no('not-needed', scale.toFixed(2));
+  if (sharpenOnly && !(i.sharpenNative && scale >= MIN_SHARPEN_SCALE)) {
+    const shown = scale.toFixed(2);
+    // Enlarged by less than the user's threshold, or shown at most at its resolution.
+    if (Number(shown) > 1) return no('below-threshold', shown, [String(i.minScale)]);
+    const screen = `${Math.round(content.width * dpr)}×${Math.round(content.height * dpr)}`;
+    return no('not-needed', shown, [`${i.videoWidth}×${i.videoHeight}`, screen]);
+  }
 
   return {
     ok: true,

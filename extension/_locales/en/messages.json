@@ -53,6 +53,10 @@
     "message": "not needed (×$SCALE$)",
     "placeholders": { "scale": { "content": "$1" } }
   },
+  "labelBelowThreshold": {
+    "message": "below threshold (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" } }
+  },
   "labelReduced": { "message": "(reduced)" },
   "labelNoSharpening": { "message": "no sharpening" },
   "labelDeband": { "message": "deband" },
@@ -68,8 +72,12 @@
   "statusTransform": { "message": "Video rotated or mirrored with CSS: not supported" },
   "statusFullscreenVideo": { "message": "Fullscreen of the video element alone: not supported" },
   "statusNotNeeded": {
-    "message": "Not needed: the video is already as large as the player (×$SCALE$)",
-    "placeholders": { "scale": { "content": "$1" } }
+    "message": "Not needed: the video is $VIDEO$ and is shown on $SCREEN$ screen pixels (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" }, "video": { "content": "$2" }, "screen": { "content": "$3" } }
+  },
+  "statusBelowThreshold": {
+    "message": "Enlarged only ×$SCALE$, below the activation threshold (×$THRESHOLD$)",
+    "placeholders": { "scale": { "content": "$1" }, "threshold": { "content": "$2" } }
   },
   "statusBudget": { "message": "Too many active videos on the page" },
   "statusContextLost": { "message": "Graphics card temporarily unavailable" },

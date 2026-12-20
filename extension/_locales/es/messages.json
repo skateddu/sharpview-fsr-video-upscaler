@@ -53,6 +53,10 @@
     "message": "no hace falta (×$SCALE$)",
     "placeholders": { "scale": { "content": "$1" } }
   },
+  "labelBelowThreshold": {
+    "message": "bajo el umbral (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" } }
+  },
   "labelReduced": { "message": "(reducida)" },
   "labelNoSharpening": { "message": "sin nitidez" },
   "labelDeband": { "message": "deband" },
@@ -68,8 +72,12 @@
   "statusTransform": { "message": "Vídeo girado o reflejado con CSS: no compatible" },
   "statusFullscreenVideo": { "message": "Pantalla completa solo del elemento de vídeo: no compatible" },
   "statusNotNeeded": {
-    "message": "No hace falta: el vídeo ya es tan grande como el reproductor (×$SCALE$)",
-    "placeholders": { "scale": { "content": "$1" } }
+    "message": "No hace falta: el vídeo es de $VIDEO$ y se muestra en $SCREEN$ píxeles de pantalla (×$SCALE$)",
+    "placeholders": { "scale": { "content": "$1" }, "video": { "content": "$2" }, "screen": { "content": "$3" } }
+  },
+  "statusBelowThreshold": {
+    "message": "Ampliado solo ×$SCALE$, por debajo del umbral de activación (×$THRESHOLD$)",
+    "placeholders": { "scale": { "content": "$1" }, "threshold": { "content": "$2" } }
   },
   "statusBudget": { "message": "Demasiados vídeos activos en la página" },
   "statusContextLost": { "message": "Tarjeta gráfica no disponible temporalmente" },

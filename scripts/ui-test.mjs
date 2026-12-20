@@ -46,7 +46,7 @@ function stub({ granted, stored, catalog, lang, formatSource }) {
         videos: [
           video({ active: true, code: 'active', input: '854×480', output: '2560×1440', fps: 60, videoFps: 60, costMs: 1.8 }),
           video({ active: true, code: 'active', sharpenOnly: true, input: '1920×1080', output: '1920×1080', fps: 30, videoFps: 30, costMs: 0.6 }),
-          video({ active: false, code: 'not-needed', detail: '0.62', input: '1280×720', output: '0×0', fps: 0, videoFps: 30 }),
+          video({ active: false, code: 'not-needed', detail: '0.62', args: ['1280×720', '794×447'], input: '1280×720', output: '0×0', fps: 0, videoFps: 30 }),
           video({ active: true, code: 'active', quality: 'minimal', degraded: true, input: '640×360', output: '3840×2160', fps: 60, videoFps: 60, costMs: 7.2 }),
         ],
       }),

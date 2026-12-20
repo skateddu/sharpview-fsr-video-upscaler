@@ -62,10 +62,17 @@ test('reasons to stay native, in the order they are checked', () => {
   assert.equal(code({ display: 'none', boxWidth: 10 }), 'hidden');
 });
 
-test('not-needed reports the scale with two decimals', () => {
+test('not-needed reports the scale with two decimals, the video and its size on screen', () => {
   const r = evaluateLayout({ ...base, devicePixelRatio: 1, boxWidth: 640, boxHeight: 360 });
   assert.ok(!r.ok);
-  assert.deepEqual(r.status, { code: 'not-needed', detail: '1.00' });
+  assert.deepEqual(r.status, { code: 'not-needed', detail: '1.00', args: ['640×360', '640×360'] });
+});
+
+test('enlarged below the activation threshold: below-threshold, not not-needed', () => {
+  // ×3 (960 CSS px × dpr 2 / 640) with a ×4 threshold.
+  const r = evaluateLayout({ ...base, minScale: 4 });
+  assert.ok(!r.ok);
+  assert.deepEqual(r.status, { code: 'below-threshold', detail: '3.00', args: ['4'] });
 });
 
 test('the activation threshold is inclusive', () => {
@@ -84,7 +91,7 @@ test('below the threshold: sharpening only, when enabled, for videos at least at
   assert.ok(evaluateLayout({ ...native, boxWidth: 630, boxHeight: 354 }).ok);
   const smaller = evaluateLayout({ ...native, boxWidth: 480, boxHeight: 270 });
   assert.ok(!smaller.ok);
-  assert.deepEqual(smaller.status, { code: 'not-needed', detail: '0.75' });
+  assert.deepEqual(smaller.status, { code: 'not-needed', detail: '0.75', args: ['640×360', '480×270'] });
   // Above the threshold it is regular upscaling.
   const up = evaluateLayout({ ...base, sharpenNative: true });
   assert.ok(up.ok && !up.layout.sharpenOnly);
