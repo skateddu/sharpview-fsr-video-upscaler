@@ -7,12 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-### Changed
+## [1.5.1] - 2026-12-20
+
+### Fixed
 
 - **Clearer "Not needed" message**: it read as if the video were as large as the player's box.
   It now gives the video's resolution and the screen pixels it is shown on (e.g. "the video is
   1280×720 and is shown on 794×447 screen pixels"). A video enlarged by less than the activation
   threshold chosen in the options gets its own message instead, as it is not "not needed"
+- **Spanish**: the options section and the compact text help use the same terms as the popup
+  and the activation threshold
 
 ## [1.5.0] - 2026-12-10
 
@@ -172,7 +176,8 @@ First release.
 - **Tests**: unit (node --test), rendering regression against reference images, end-to-end on a
   fixture with 13 layouts, popup and options in English and Italian; CI on GitHub Actions
 
-[Unreleased]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.0...v1.4.1
