@@ -7,6 +7,8 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-27
+
 ### Added
 
 - **Quality per site**: "Only on this site" in the popup keeps the chosen quality for the current
@@ -186,7 +188,8 @@ First release.
 - **Tests**: unit (node --test), rendering regression against reference images, end-to-end on a
   fixture with 13 layouts, popup and options in English and Italian; CI on GitHub Actions
 
-[Unreleased]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/skateddu/sharpview-fsr-video-upscaler/compare/v1.4.1...v1.4.2
