@@ -1,6 +1,6 @@
 // Content script: applies the settings (global and per site) and answers the popup.
 import { Controller } from './controller';
-import { isActiveOn, loadSettings, normalizeHost, onSettingsChanged, type Settings } from '../shared/settings';
+import { isActiveOn, loadSettings, normalizeHost, onSettingsChanged, settingsOn, type Settings } from '../shared/settings';
 import { log } from '../shared/log';
 import type { FrameStatus, Message } from '../shared/messages';
 
@@ -9,7 +9,7 @@ let settings: Settings | null = null;
 let host: string | null = null;
 
 function apply(): void {
-  if (settings) controller.setSettings(settings, isActiveOn(settings, host));
+  if (settings) controller.setSettings(settingsOn(settings, host), isActiveOn(settings, host));
 }
 
 browser.runtime.onMessage.addListener((message: Message) => {

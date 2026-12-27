@@ -33,6 +33,9 @@ WebGL shaders, also on the GPU, with nothing to download.
 - **Sharpening at native size** (optional): videos that are not enlarged get RCAS sharpening
   only, e.g. a 1080p video on a 1080p screen
 - **Per-site control**: run everywhere except excluded sites, or only on allowed sites
+- **Quality per site**: e.g. Anime4K on an anime site and FSR1 everywhere else, from the popup
+- **Maximum output resolution** (optional): on 4K screens, compute at most at 1080p, 1440p or
+  2160p to save GPU work
 - **A/B comparison**: plain bilinear on the left, upscaler on the right, to judge the result;
   hold Ctrl and move the mouse over the video to move the line
 - **Info label**: input and output resolution, scale, fps and GPU time per frame on the video, or

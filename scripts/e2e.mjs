@@ -209,6 +209,32 @@ await page.waitForTimeout(300);
 state = await debug();
 expect('threshold ×1.05 → active again', state.contain.active, why(state.contain));
 
+// Output limit: contain enlarged ×1.5 by its own scale (2880×1620 physical px), at most 1440p.
+await page.evaluate(() => {
+  document.getElementById('contain').style.scale = '1.5';
+  window.__videoUpscaler.set({ maxOutput: 1440 });
+});
+await page.waitForTimeout(300);
+state = await debug();
+expect('output limit 1440p → 2560×1440, same aspect', state.contain.active && state.contain.output === '2560×1440',
+  `${state.contain.output}, ${why(state.contain)}`);
+await page.evaluate(() => {
+  document.getElementById('contain').style.scale = '';
+  window.__videoUpscaler.set({ maxOutput: 0 });
+});
+
+// Per-site quality: this page's site gets its own quality instead of the global one.
+await page.evaluate(() => window.__videoUpscaler.set({ siteQualities: { [location.hostname]: 'light' } }));
+await page.waitForTimeout(300);
+state = await debug();
+expect('quality of this site → used instead of the global one', state.contain.active && state.contain.quality === 'light',
+  `${state.contain.quality}, ${why(state.contain)}`);
+await page.evaluate(() => window.__videoUpscaler.set({ siteQualities: { 'example.com': 'light' } }));
+await page.waitForTimeout(300);
+state = await debug();
+expect('quality of another site → global quality', state.contain.quality === 'high', state.contain.quality);
+await page.evaluate(() => window.__videoUpscaler.set({ siteQualities: {} }));
+
 // Sharpening only: "small" is shown at ×1.00, below the threshold.
 await page.evaluate(() => window.__videoUpscaler.set({ sharpenNative: true }));
 await page.waitForTimeout(300);

@@ -291,6 +291,7 @@ export class VideoSession {
       devicePixelRatio: devicePixelRatio * viewportZoom(),
       minScale: this.settings.minScale,
       sharpenNative: this.settings.sharpenNative && this.settings.sharpness > 0,
+      maxOutput: this.settings.maxOutput,
     };
   }
 
@@ -429,6 +430,7 @@ function errorText(e: unknown): string {
 const SHORT_NATIVE_KEYS: Partial<Record<StatusCode, string>> = {
   'not-needed': 'labelNotNeeded',
   'below-threshold': 'labelBelowThreshold',
+  'output-limit': 'labelOutputLimit',
 };
 
 function viewportZoom(): number {

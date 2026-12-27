@@ -19,6 +19,9 @@
     @media (max-width: 520px) { .lists { grid-template-columns: 1fr; } }
     .lists label > span { display: block; margin-bottom: 4px; }
     .lists .inactive { opacity: .55; }
+    .site-qualities { border-collapse: collapse; margin-bottom: 10px; }
+    .site-qualities td { padding: 3px 12px 3px 0; }
+    .site-qualities td:first-child { font: 13px ui-monospace, monospace; }
     textarea { min-height: 120px; resize: vertical; font: 13px ui-monospace, monospace; }
     .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
     #saved { color: var(--accent); opacity: 0; transition: opacity .2s; }
@@ -60,6 +63,13 @@
     </section>
 
     <section>
+      <h2 data-i18n="optionsSiteQualities">Quality per site</h2>
+      <table class="site-qualities" id="site-qualities"></table>
+      <p class="muted" id="site-qualities-empty" data-i18n="optionsSiteQualitiesEmpty">No site has its own quality.</p>
+      <p class="muted" data-i18n="optionsSiteQualitiesHelp">To give a site its own quality, turn on Only on this site in the popup and choose the quality. Subdomains are included.</p>
+    </section>
+
+    <section>
       <h2 data-i18n="optionsActivation">Activation</h2>
       <label class="field">
         <div class="field-head"><span data-i18n="optionsMinScale">Minimum magnification to activate upscaling</span></div>
@@ -69,6 +79,11 @@
       <label class="check"><input type="checkbox" id="sharpenNative"> <span data-i18n="optionsSharpenNative">Sharpen videos that are not enlarged</span></label>
       <p class="muted" data-i18n="optionsSharpenNativeHelp">Below the threshold, videos shown at their resolution or larger get sharpening only (RCAS)
         instead of the original video, with the sharpness set in the popup. Videos shown smaller than their resolution stay native.</p>
+      <label class="field">
+        <div class="field-head"><span data-i18n="optionsMaxOutput">Maximum output resolution</span></div>
+        <select id="maxOutput"></select>
+      </label>
+      <p class="muted" data-i18n="optionsMaxOutputHelp">On large screens the image is computed at most at this resolution and Firefox stretches it to the video's size on screen: less work for the GPU, a little less sharpness.</p>
     </section>
 
     <section>

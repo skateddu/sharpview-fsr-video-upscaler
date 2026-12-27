@@ -1,6 +1,8 @@
+import type { ChosenQuality } from '../core/modes';
 import {
   DEFAULT_SETTINGS,
   INFO_POSITION_CHOICES,
+  MAX_OUTPUT_CHOICES,
   MIN_SCALE_CHOICES,
   loadSettings,
   normalizeHost,
@@ -12,15 +14,15 @@ import {
 } from '../shared/settings';
 import { localizePage, t } from '../shared/i18n';
 import { openShortcutSettings, renderShortcuts, shortcutSettingsAvailable } from '../shared/shortcuts';
-import { byId as $ } from '../shared/dom';
-
-
+import { addQualityOptions, byId as $ } from '../shared/dom';
 
 const radios = [...document.querySelectorAll<HTMLInputElement>('input[name=siteMode]')];
 const blocked = $<HTMLTextAreaElement>('blockedSites');
 const allowed = $<HTMLTextAreaElement>('allowedSites');
 const minScale = $<HTMLSelectElement>('minScale');
 const sharpenNative = $<HTMLInputElement>('sharpenNative');
+const maxOutput = $<HTMLSelectElement>('maxOutput');
+const siteQualities = $<HTMLTableElement>('site-qualities');
 const infoPosition = $<HTMLSelectElement>('infoPosition');
 const infoCompact = $<HTMLInputElement>('infoCompact');
 const saved = $<HTMLElement>('saved');
@@ -30,6 +32,7 @@ localizePage();
 document.title = t('optionsTitle');
 for (const c of MIN_SCALE_CHOICES) minScale.add(new Option(t(c.labelKey), String(c.value)));
 for (const c of INFO_POSITION_CHOICES) infoPosition.add(new Option(t(c.labelKey), c.value));
+for (const c of MAX_OUTPUT_CHOICES) maxOutput.add(new Option(t(c.labelKey), String(c.value)));
 
 let settings: Settings;
 let savedTimer = 0;
@@ -46,8 +49,40 @@ function render(): void {
   if (![...minScale.options].some((opt) => opt.value === value)) minScale.add(new Option(`×${value}`, value));
   minScale.value = value;
   sharpenNative.checked = settings.sharpenNative;
+  maxOutput.value = String(settings.maxOutput);
+  renderSiteQualities();
   infoPosition.value = settings.infoPosition;
   infoCompact.checked = settings.infoCompact;
+}
+
+/** One row per site with its own quality: the quality can be changed, or the entry removed. */
+function renderSiteQualities(): void {
+  const entries = Object.entries(settings.siteQualities);
+  $('site-qualities-empty').hidden = entries.length > 0;
+  siteQualities.hidden = !entries.length;
+  siteQualities.replaceChildren(
+    ...entries.map(([host, q]) => {
+      const row = document.createElement('tr');
+      row.insertCell().textContent = host;
+      const select = document.createElement('select');
+      addQualityOptions(select);
+      select.value = q;
+      select.setAttribute('aria-label', `${t('popupQuality')} · ${host}`);
+      select.addEventListener('change', () =>
+        save({ siteQualities: { ...settings.siteQualities, [host]: select.value as ChosenQuality } }),
+      );
+      const remove = document.createElement('button');
+      remove.textContent = t('optionsRemove');
+      remove.setAttribute('aria-label', `${t('optionsRemove')} · ${host}`);
+      remove.addEventListener('click', () => {
+        const { [host]: _, ...rest } = settings.siteQualities;
+        save({ siteQualities: rest });
+      });
+      row.insertCell().append(select);
+      row.insertCell().append(remove);
+      return row;
+    }),
+  );
 }
 
 async function save(patch: Partial<Settings>): Promise<void> {
@@ -72,6 +107,7 @@ blocked.addEventListener('change', () => save({ blockedSites: parseList(blocked.
 allowed.addEventListener('change', () => save({ allowedSites: parseList(allowed.value) }));
 minScale.addEventListener('change', () => save({ minScale: Number(minScale.value) }));
 sharpenNative.addEventListener('change', () => save({ sharpenNative: sharpenNative.checked }));
+maxOutput.addEventListener('change', () => save({ maxOutput: Number(maxOutput.value) }));
 infoPosition.addEventListener('change', () => save({ infoPosition: infoPosition.value as InfoPosition }));
 infoCompact.addEventListener('change', () => save({ infoCompact: infoCompact.checked }));
 $('reset').addEventListener('click', () => {

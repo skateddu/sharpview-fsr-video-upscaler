@@ -12,6 +12,16 @@ export const MIN_BOX = 128;
  */
 export const MIN_SHARPEN_SCALE = 0.98;
 
+/**
+ * Factor (≤ 1) that fits a `width`×`height` output in the limit (Settings.maxOutput): a 16:9
+ * frame of `maxOutput` lines, turned for portrait outputs (the limit is on the long side).
+ */
+export function outputLimitFactor(maxOutput: number, width: number, height: number): number {
+  if (!maxOutput || width <= 0 || height <= 0) return 1;
+  const long = Math.round((maxOutput * 16) / 9);
+  return Math.min(1, long / Math.max(width, height), maxOutput / Math.min(width, height));
+}
+
 export interface LayoutInput {
   videoWidth: number;
   videoHeight: number;
@@ -31,6 +41,8 @@ export interface LayoutInput {
   minScale: number;
   /** Below minScale, sharpening only instead of the original video (and sharpness > 0). */
   sharpenNative: boolean;
+  /** Output resolution limit in lines (Settings.maxOutput); 0 = no limit. */
+  maxOutput: number;
 }
 
 export interface Layout {
@@ -38,11 +50,11 @@ export interface Layout {
   content: Rect;
   /** Insets to clip (top, right, bottom, left) so that it stays inside the box. */
   clip: [number, number, number, number];
-  /** Magnification in physical pixels relative to the source. */
+  /** Magnification in physical pixels relative to the source (within the output limit). */
   scale: number;
   /** Below the threshold: sharpening only, without upscaling. */
   sharpenOnly: boolean;
-  /** Output resolution in physical pixels (before GPU limits). */
+  /** Output resolution in physical pixels, within the output limit (before GPU limits). */
   outWidth: number;
   outHeight: number;
 }
@@ -61,13 +73,20 @@ export function evaluateLayout(i: LayoutInput): LayoutResult {
 
   const { content, clip } = geometry(i, zoom);
   const dpr = i.devicePixelRatio;
-  const scale = Math.min((content.width * dpr) / i.videoWidth, (content.height * dpr) / i.videoHeight);
+  const fullW = content.width * dpr;
+  const fullH = content.height * dpr;
+  const onScreen = Math.min(fullW / i.videoWidth, fullH / i.videoHeight);
+  // With the output limit the image is computed smaller and the browser stretches it to the player.
+  const limit = outputLimitFactor(i.maxOutput, fullW, fullH);
+  const scale = onScreen * limit;
   const sharpenOnly = scale < i.minScale;
   if (sharpenOnly && !(i.sharpenNative && scale >= MIN_SHARPEN_SCALE)) {
-    const shown = scale.toFixed(2);
+    // Enough on screen, but not within the limit: the video is already about as large as the limit.
+    if (onScreen >= i.minScale) return no('output-limit', String(i.maxOutput), [`${i.videoWidth}×${i.videoHeight}`]);
+    const shown = onScreen.toFixed(2);
     // Enlarged by less than the user's threshold, or shown at most at its resolution.
     if (Number(shown) > 1) return no('below-threshold', shown, [String(i.minScale)]);
-    const screen = `${Math.round(content.width * dpr)}×${Math.round(content.height * dpr)}`;
+    const screen = `${Math.round(fullW)}×${Math.round(fullH)}`;
     return no('not-needed', shown, [`${i.videoWidth}×${i.videoHeight}`, screen]);
   }
 
@@ -78,8 +97,8 @@ export function evaluateLayout(i: LayoutInput): LayoutResult {
       clip,
       scale,
       sharpenOnly,
-      outWidth: Math.round(content.width * dpr),
-      outHeight: Math.round(content.height * dpr),
+      outWidth: Math.round(fullW * limit),
+      outHeight: Math.round(fullH * limit),
     },
   };
 }

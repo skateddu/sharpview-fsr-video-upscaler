@@ -20,6 +20,8 @@ const MESSAGES = {
   'not-needed': { key: 'statusNotNeeded', detail: 'substitution' },
   /** Enlarged, but less than the activation threshold: detail = scale; args = threshold. */
   'below-threshold': { key: 'statusBelowThreshold', detail: 'substitution' },
+  /** Enlarged enough, but not within the output limit: detail = limit in lines; args = video size. */
+  'output-limit': { key: 'statusOutputLimit', detail: 'substitution' },
   budget: { key: 'statusBudget', detail: 'none' },
   'context-lost': { key: 'statusContextLost', detail: 'none' },
   /** The GPU could not keep up even with the lightest quality. */

@@ -86,6 +86,8 @@ async function open(path, { scheme = 'light', granted = true, stored, viewport, 
   return { page, context, errors };
 }
 
+/** Sites with their own quality, for the options checks and screenshots. */
+const SITE_QUALITIES = { 'youtube.com': 'anime', 'twitch.tv': 'light' };
 const settingsOf = (page) => page.evaluate(() => window.__stub.sync.settings);
 
 // --- Popup ---
@@ -121,6 +123,18 @@ for (const scheme of ['light', 'dark']) {
   s = await settingsOf(page);
   expect('popup: quality saved', s.quality === 'light');
   await page.selectOption('#quality', 'high');
+
+  // Per-site quality: "Only on this site" keeps the current quality for youtube.com.
+  await page.check('#siteQuality');
+  s = await settingsOf(page);
+  expect('popup: only on this site → own quality', s.siteQualities?.['youtube.com'] === 'high', JSON.stringify(s.siteQualities));
+  await page.selectOption('#quality', 'anime');
+  s = await settingsOf(page);
+  expect('popup: quality changed for the site only', s.siteQualities['youtube.com'] === 'anime' && s.quality === 'high');
+  await page.uncheck('#siteQuality');
+  s = await settingsOf(page);
+  expect('popup: own quality removed', !('youtube.com' in s.siteQualities));
+  expect('popup: global quality shown again', (await page.inputValue('#quality')) === 'high');
 
   await page.locator('#sharpness').fill('50');
   s = await settingsOf(page);
@@ -176,7 +190,7 @@ for (const scheme of ['light', 'dark']) {
 
 // --- Options ---
 for (const scheme of ['light', 'dark']) {
-  const { page, context } = await open('options.html', { scheme, viewport: { width: 900, height: 900 } });
+  const { page, context } = await open('options.html', { scheme, viewport: { width: 900, height: 900 }, stored: { settings: { siteQualities: SITE_QUALITIES } } });
   await page.waitForSelector('#shortcuts tr');
   await page.screenshot({ path: join(OUT, `options-${scheme}.png`), fullPage: true });
   await context.close();
@@ -213,6 +227,25 @@ for (const scheme of ['light', 'dark']) {
   await page.check('#infoCompact');
   expect('options: compact label saved', (await settingsOf(page)).infoCompact === true);
 
+  expect('options: four output limits', (await page.locator('#maxOutput option').count()) === 4);
+  await page.selectOption('#maxOutput', '1440');
+  expect('options: output limit saved', (await settingsOf(page)).maxOutput === 1440);
+
+  expect('options: no site with its own quality → notice', await page.locator('#site-qualities-empty').isVisible());
+  await page.evaluate(
+    (siteQualities) => browser.storage.sync.set({ settings: { ...window.__stub.sync.settings, siteQualities } }),
+    SITE_QUALITIES,
+  );
+  await page.waitForTimeout(100);
+  expect('options: sites with their own quality listed', (await page.locator('#site-qualities tr').count()) === 2 &&
+    (await page.locator('#site-qualities-empty').isHidden()));
+  await page.selectOption('#site-qualities tr:has-text("twitch.tv") select', 'high');
+  s = await settingsOf(page);
+  expect('options: site quality changed', s.siteQualities['twitch.tv'] === 'high' && s.siteQualities['youtube.com'] === 'anime');
+  await page.click('#site-qualities tr:has-text("youtube.com") button');
+  s = await settingsOf(page);
+  expect('options: site quality removed', JSON.stringify(s.siteQualities) === '{"twitch.tv":"high"}', JSON.stringify(s.siteQualities));
+
   page.once('dialog', (d) => d.accept());
   await page.click('#reset');
   await page.waitForTimeout(200);
@@ -220,13 +253,14 @@ for (const scheme of ['light', 'dark']) {
   expect('options: reset', s.siteMode === 'all' && s.blockedSites.length === 0 && s.minScale === 1.05 && !s.sharpenNative);
   expect('options: reset unchecks sharpen native', !(await page.isChecked('#sharpenNative')));
   expect('options: reset restores the label', s.infoPosition === 'top-left' && !s.infoCompact);
+  expect('options: reset removes the limit and the site qualities', s.maxOutput === 0 && Object.keys(s.siteQualities).length === 0);
   expect('options: reset shows the label position', (await page.inputValue('#infoPosition')) === 'top-left');
   expect('options: no errors', errors.length === 0, errors.join(' | '));
   await context.close();
 }
 
 {
-  const { page, context } = await open('options.html', { viewport: { width: 900, height: 900 }, catalog: italian, lang: 'it' });
+  const { page, context } = await open('options.html', { viewport: { width: 900, height: 900 }, catalog: italian, lang: 'it', stored: { settings: { siteQualities: SITE_QUALITIES } } });
   await page.waitForSelector('#shortcuts tr');
   await page.screenshot({ path: join(OUT, 'options-it.png'), fullPage: true });
   const text = await page.textContent('body');
@@ -238,7 +272,7 @@ for (const scheme of ['light', 'dark']) {
 // The other languages: translated and no wider than the popup (German strings are the longest).
 for (const lang of ['de', 'fr', 'es']) {
   const messages = await catalog(lang);
-  const pages = [['popup.html', {}], ['options.html', { viewport: { width: 900, height: 900 } }]];
+  const pages = [['popup.html', {}], ['options.html', { viewport: { width: 900, height: 900 }, stored: { settings: { siteQualities: SITE_QUALITIES } } }]];
   for (const [path, options] of pages) {
     const { page, context, errors } = await open(path, { ...options, catalog: messages, lang });
     await page.waitForSelector(path === 'popup.html' ? '#videos .dot' : '#shortcuts tr');

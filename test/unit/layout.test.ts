@@ -5,6 +5,7 @@ import {
   fitLabel,
   LABEL_CHAR_PX,
   LABEL_SPARE_PX,
+  outputLimitFactor,
   ownScale,
   nativeGeometry,
   placeLabel,
@@ -27,6 +28,7 @@ const base: LayoutInput = {
   devicePixelRatio: 2,
   minScale: 1.05,
   sharpenNative: false,
+  maxOutput: 0,
 };
 
 test('eligible layout: content, clipping, scale and output', () => {
@@ -171,4 +173,41 @@ test('nativeGeometry and visibleRect: the label of a native video goes on the pi
     height: 540,
   });
   assert.equal(nativeGeometry({ ...base, rotate: '90deg' }), null);
+});
+
+test('output limit: smaller output with the same aspect, a lower scale, landscape and portrait', () => {
+  // 1280×720 on a 3840×2160 screen area (×3), limited to 1440p.
+  const r = evaluateLayout({ ...base, videoWidth: 1280, videoHeight: 720, boxWidth: 1920, boxHeight: 1080, maxOutput: 1440 });
+  assert.ok(r.ok);
+  assert.deepEqual([r.layout.outWidth, r.layout.outHeight], [2560, 1440]);
+  assert.equal(r.layout.scale, 2);
+  // A wide film is limited by the width; a portrait video by its long side.
+  const wide = evaluateLayout({ ...base, videoWidth: 960, videoHeight: 400, boxWidth: 1920, boxHeight: 800, maxOutput: 1440 });
+  assert.ok(wide.ok);
+  assert.deepEqual([wide.layout.outWidth, wide.layout.outHeight], [2560, 1067]);
+  const tall = evaluateLayout({ ...base, videoWidth: 360, videoHeight: 640, boxWidth: 540, boxHeight: 960, maxOutput: 1080 });
+  assert.ok(tall.ok);
+  assert.deepEqual([tall.layout.outWidth, tall.layout.outHeight], [1080, 1920]);
+  // Within the limit nothing changes.
+  const small = evaluateLayout({ ...base, maxOutput: 1440 });
+  assert.ok(small.ok);
+  assert.deepEqual([small.layout.outWidth, small.layout.outHeight], [1920, 1080]);
+});
+
+test('output limit: a video already as large as the limit stays native, with its own status', () => {
+  const r = evaluateLayout({ ...base, videoWidth: 1920, videoHeight: 1080, boxWidth: 1920, boxHeight: 1080, maxOutput: 1080 });
+  assert.deepEqual(r, { ok: false, status: { code: 'output-limit', detail: '1080', args: ['1920×1080'] } });
+  // Not enlarged anyway: the usual status, with the size on screen without the limit.
+  const native = evaluateLayout({ ...base, videoWidth: 1920, videoHeight: 1080, boxWidth: 960, boxHeight: 540, maxOutput: 1080 });
+  assert.ok(!native.ok);
+  assert.equal(native.status.code, 'not-needed');
+  assert.deepEqual(native.status.args, ['1920×1080', '1920×1080']);
+});
+
+test('outputLimitFactor: 16:9 box of the limit, turned for portrait outputs', () => {
+  assert.equal(outputLimitFactor(0, 3840, 2160), 1);
+  assert.equal(outputLimitFactor(1440, 3840, 2160), 2 / 3);
+  assert.equal(outputLimitFactor(1440, 1920, 1080), 1);
+  assert.equal(outputLimitFactor(1080, 2160, 3840), 0.5);
+  assert.equal(outputLimitFactor(1080, 3440, 1440), 1920 / 3440);
 });

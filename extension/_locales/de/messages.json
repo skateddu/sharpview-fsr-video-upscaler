@@ -28,6 +28,7 @@
   "popupUnsupportedPage": { "message": "Seite nicht unterstützt" },
   "popupAllowlistOnly": { "message": "nur erlaubte Websites" },
   "popupQuality": { "message": "Qualität" },
+  "popupSiteQuality": { "message": "Nur auf dieser Website" },
   "popupSharpness": { "message": "Schärfe" },
   "popupSharpnessOff": { "message": "Aus" },
   "popupDenoise": { "message": "Weniger Schärfung bei Rauschen" },
@@ -57,6 +58,10 @@
     "message": "unter der Schwelle (×$SCALE$)",
     "placeholders": { "scale": { "content": "$1" } }
   },
+  "labelOutputLimit": {
+    "message": "Ausgabelimit $LIMIT$p",
+    "placeholders": { "limit": { "content": "$1" } }
+  },
   "labelReduced": { "message": "(reduziert)" },
   "labelNoSharpening": { "message": "ohne Schärfung" },
   "labelDeband": { "message": "Deband" },
@@ -78,6 +83,10 @@
   "statusBelowThreshold": {
     "message": "Nur ×$SCALE$ vergrößert, unter der Aktivierungsschwelle (×$THRESHOLD$)",
     "placeholders": { "scale": { "content": "$1" }, "threshold": { "content": "$2" } }
+  },
+  "statusOutputLimit": {
+    "message": "Nicht nötig mit dem Ausgabelimit ($LIMIT$p): Das Video hat bereits $VIDEO$",
+    "placeholders": { "limit": { "content": "$1" }, "video": { "content": "$2" } }
   },
   "statusBudget": { "message": "Zu viele aktive Videos auf der Seite" },
   "statusContextLost": { "message": "Grafikkarte vorübergehend nicht verfügbar" },
@@ -106,6 +115,16 @@
   "optionsMinScale125": { "message": "×1.25" },
   "optionsMinScale150": { "message": "×1.5: spart GPU-Leistung und Akku" },
   "optionsMinScale200": { "message": "×2: nur Videos, die viel kleiner als der Bildschirm sind" },
+  "optionsMaxOutput": { "message": "Maximale Ausgabeauflösung" },
+  "optionsMaxOutputHelp": { "message": "Auf großen Bildschirmen wird das Bild höchstens in dieser Auflösung berechnet und von Firefox auf die Größe des Videos auf dem Bildschirm gestreckt: weniger Last für die GPU, etwas weniger Schärfe." },
+  "optionsMaxOutputNone": { "message": "Kein Limit (empfohlen)" },
+  "optionsMaxOutput1080": { "message": "1080p: für schwache GPUs" },
+  "optionsMaxOutput1440": { "message": "1440p: spart GPU-Leistung auf 4K-Bildschirmen" },
+  "optionsMaxOutput2160": { "message": "2160p (4K)" },
+  "optionsSiteQualities": { "message": "Qualität pro Website" },
+  "optionsSiteQualitiesEmpty": { "message": "Keine Website hat eine eigene Qualität." },
+  "optionsSiteQualitiesHelp": { "message": "Für eine eigene Qualität einer Website im Popup Nur auf dieser Website einschalten und die Qualität wählen. Subdomains sind eingeschlossen." },
+  "optionsRemove": { "message": "Entfernen" },
   "optionsSharpenNative": { "message": "Auch nicht vergrößerte Videos schärfen" },
   "optionsSharpenNativeHelp": { "message": "Unterhalb der Schwelle erhalten Videos, die in ihrer Auflösung oder größer angezeigt werden, nur die Schärfung (RCAS) statt des Originalvideos, mit der im Popup gewählten Schärfe. Kleiner als ihre Auflösung angezeigte Videos bleiben nativ." },
   "optionsInfo": { "message": "Infos im Video" },

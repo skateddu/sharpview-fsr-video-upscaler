@@ -6,7 +6,11 @@ import {
   isSiteEnabled,
   normalizeHost,
   normalizeSettings,
+  qualityOn,
   setSiteEnabled,
+  setSiteQuality,
+  settingsOn,
+  siteQualityEntry,
   type Settings,
 } from '../../src/shared/schema.ts';
 
@@ -120,4 +124,39 @@ test('normalizeSettings: corrupted values → defaults or limits', () => {
   assert.deepEqual(normalizeSettings(null), DEFAULT_SETTINGS);
   assert.deepEqual(normalizeSettings('x'), DEFAULT_SETTINGS);
   assert.deepEqual(normalizeSettings({}), DEFAULT_SETTINGS);
+});
+
+test('per-site quality: the most specific entry covering the host, else the global quality', () => {
+  const s = settings({ quality: 'high', siteQualities: { 'youtube.com': 'light', 'm.youtube.com': 'anime' } });
+  assert.equal(qualityOn(s, 'youtube.com'), 'light');
+  assert.equal(qualityOn(s, 'music.youtube.com'), 'light');
+  assert.equal(qualityOn(s, 'm.youtube.com'), 'anime');
+  assert.equal(qualityOn(s, 'notyoutube.com'), 'high');
+  assert.equal(qualityOn(s, null), 'high');
+  assert.equal(siteQualityEntry(s, 'music.youtube.com'), 'youtube.com');
+  assert.equal(settingsOn(s, 'm.youtube.com').quality, 'anime');
+  assert.equal(settingsOn(s, 'example.com'), s);
+});
+
+test('setSiteQuality: changes the entry that applies, null removes every entry covering the host', () => {
+  const s = settings({ siteQualities: { 'youtube.com': 'light' } });
+  assert.deepEqual(setSiteQuality(s, 'm.youtube.com', 'anime'), { siteQualities: { 'youtube.com': 'anime' } });
+  assert.deepEqual(setSiteQuality(s, 'twitch.tv', 'high'), { siteQualities: { 'youtube.com': 'light', 'twitch.tv': 'high' } });
+  const two = settings({ siteQualities: { 'youtube.com': 'light', 'm.youtube.com': 'anime', 'twitch.tv': 'high' } });
+  assert.deepEqual(setSiteQuality(two, 'm.youtube.com', null), { siteQualities: { 'twitch.tv': 'high' } });
+});
+
+test('normalizeSettings: per-site qualities and output limit (missing in 1.5.x, or invalid)', () => {
+  const old = normalizeSettings({ ...DEFAULT_SETTINGS, maxOutput: undefined, siteQualities: undefined });
+  assert.equal(old.maxOutput, 0);
+  assert.deepEqual(old.siteQualities, {});
+  const bad = normalizeSettings({
+    maxOutput: 1234,
+    siteQualities: { 'WWW.YouTube.com': 'anime', 'about:blank': 'high', 'twitch.tv': 'ultra', 'b.com': 'light', 'a.com': 'high' },
+  });
+  assert.equal(bad.maxOutput, 0);
+  assert.deepEqual(bad.siteQualities, { 'a.com': 'high', 'b.com': 'light', 'youtube.com': 'anime' });
+  assert.deepEqual(Object.keys(bad.siteQualities), ['a.com', 'b.com', 'youtube.com']);
+  assert.deepEqual(normalizeSettings({ siteQualities: ['youtube.com'] }).siteQualities, {});
+  assert.equal(normalizeSettings({ maxOutput: 1440 }).maxOutput, 1440);
 });

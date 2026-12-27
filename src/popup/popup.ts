@@ -1,12 +1,16 @@
-import { QUALITIES, type ChosenQuality } from '../core/modes';
+import type { ChosenQuality } from '../core/modes';
 import {
   QUALITY_KEYS,
   isSiteEnabled,
   loadSettings,
   normalizeHost,
   onSettingsChanged,
+  qualityOn,
   saveSettings,
+  setQualityOn,
   setSiteEnabled,
+  setSiteQuality,
+  siteQualityEntry,
   type Settings,
 } from '../shared/settings';
 import type { FrameStatus, Message } from '../shared/messages';
@@ -14,7 +18,7 @@ import { describeStatus, type VideoStatus } from '../shared/status';
 import { hasSiteAccess, openOnboarding } from '../shared/permissions';
 import { localizePage, t } from '../shared/i18n';
 import { showShortcuts } from '../shared/shortcuts';
-import { byId as $ } from '../shared/dom';
+import { addQualityOptions, byId as $ } from '../shared/dom';
 
 const enabled = $<HTMLInputElement>('enabled');
 const siteRow = $<HTMLElement>('site-row');
@@ -22,6 +26,8 @@ const siteLabel = $<HTMLElement>('site');
 const siteEnabled = $<HTMLInputElement>('site-enabled');
 const controls = $<HTMLElement>('controls');
 const quality = $<HTMLSelectElement>('quality');
+const siteQualityField = $<HTMLElement>('site-quality-field');
+const siteQuality = $<HTMLInputElement>('siteQuality');
 const sharpness = $<HTMLInputElement>('sharpness');
 const sharpnessVal = $<HTMLElement>('sharpness-val');
 const denoiseField = $<HTMLElement>('denoise-field');
@@ -34,7 +40,7 @@ const videos = $<HTMLUListElement>('videos');
 
 localizePage();
 showShortcuts();
-for (const q of QUALITIES) quality.add(new Option(t(QUALITY_KEYS[q].label), q));
+addQualityOptions(quality);
 $('version').textContent = `v${browser.runtime.getManifest().version}`;
 
 const [[tab], loaded] = await Promise.all([browser.tabs.query({ active: true, currentWindow: true }), loadSettings()]);
@@ -51,7 +57,10 @@ function render(): void {
   siteRow.classList.toggle('disabled', siteEnabled.disabled);
   controls.classList.toggle('disabled', !settings.enabled);
 
-  quality.value = settings.quality;
+  // The quality used on this site: its own when "Only on this site" is on, else the global one.
+  quality.value = qualityOn(settings, host);
+  siteQualityField.hidden = !host;
+  siteQuality.checked = !!siteQualityEntry(settings, host);
   sharpness.value = String(settings.sharpness);
   showSharpness();
   denoiseField.hidden = settings.sharpness === 0;
@@ -76,7 +85,10 @@ enabled.addEventListener('change', () => save({ enabled: enabled.checked }));
 siteEnabled.addEventListener('change', () => {
   if (host) save(setSiteEnabled(settings, host, siteEnabled.checked));
 });
-quality.addEventListener('change', () => save({ quality: quality.value as ChosenQuality }));
+quality.addEventListener('change', () => save(setQualityOn(settings, host, quality.value as ChosenQuality)));
+siteQuality.addEventListener('change', () => {
+  if (host) save(setSiteQuality(settings, host, siteQuality.checked ? (quality.value as ChosenQuality) : null));
+});
 sharpness.addEventListener('input', showSharpness);
 sharpness.addEventListener('change', () => save({ sharpness: Number(sharpness.value) }));
 denoise.addEventListener('change', () => save({ denoise: denoise.checked }));

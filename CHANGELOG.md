@@ -7,6 +7,16 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Quality per site**: "Only on this site" in the popup keeps the chosen quality for the current
+  site (subdomains included), e.g. Anime4K on an anime site and FSR1 everywhere else. The quality
+  shortcut changes the site's quality when it has its own; the options list the sites, to change
+  or remove them.
+- **Maximum output resolution** (options, Activation): on large screens the image is computed at
+  most at 1080p, 1440p or 2160p and Firefox stretches it to the video's size, to save GPU work.
+  A video already as large as the limit stays native, with its own message.
+
 ## [1.5.1] - 2026-12-20
 
 ### Fixed

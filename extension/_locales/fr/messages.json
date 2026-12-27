@@ -28,6 +28,7 @@
   "popupUnsupportedPage": { "message": "Page non prise en charge" },
   "popupAllowlistOnly": { "message": "sites autorisés uniquement" },
   "popupQuality": { "message": "Qualité" },
+  "popupSiteQuality": { "message": "Uniquement sur ce site" },
   "popupSharpness": { "message": "Netteté" },
   "popupSharpnessOff": { "message": "Désactivée" },
   "popupDenoise": { "message": "Moins de netteté sur le bruit" },
@@ -57,6 +58,10 @@
     "message": "sous le seuil (×$SCALE$)",
     "placeholders": { "scale": { "content": "$1" } }
   },
+  "labelOutputLimit": {
+    "message": "limite de sortie $LIMIT$p",
+    "placeholders": { "limit": { "content": "$1" } }
+  },
   "labelReduced": { "message": "(réduite)" },
   "labelNoSharpening": { "message": "sans netteté" },
   "labelDeband": { "message": "deband" },
@@ -78,6 +83,10 @@
   "statusBelowThreshold": {
     "message": "Agrandie seulement ×$SCALE$, sous le seuil d’activation (×$THRESHOLD$)",
     "placeholders": { "scale": { "content": "$1" }, "threshold": { "content": "$2" } }
+  },
+  "statusOutputLimit": {
+    "message": "Inutile avec la limite de sortie ($LIMIT$p) : la vidéo fait déjà $VIDEO$",
+    "placeholders": { "limit": { "content": "$1" }, "video": { "content": "$2" } }
   },
   "statusBudget": { "message": "Trop de vidéos actives sur la page" },
   "statusContextLost": { "message": "Carte graphique temporairement indisponible" },
@@ -106,6 +115,16 @@
   "optionsMinScale125": { "message": "×1.25" },
   "optionsMinScale150": { "message": "×1.5 : économise le GPU et la batterie" },
   "optionsMinScale200": { "message": "×2 : uniquement les vidéos bien plus petites que l’écran" },
+  "optionsMaxOutput": { "message": "Résolution de sortie maximale" },
+  "optionsMaxOutputHelp": { "message": "Sur les grands écrans, l’image est calculée au plus à cette résolution et Firefox l’étire à la taille de la vidéo à l’écran : moins de travail pour le GPU, un peu moins de netteté." },
+  "optionsMaxOutputNone": { "message": "Aucune limite (recommandé)" },
+  "optionsMaxOutput1080": { "message": "1080p : pour les GPU peu puissants" },
+  "optionsMaxOutput1440": { "message": "1440p : économise le GPU sur les écrans 4K" },
+  "optionsMaxOutput2160": { "message": "2160p (4K)" },
+  "optionsSiteQualities": { "message": "Qualité par site" },
+  "optionsSiteQualitiesEmpty": { "message": "Aucun site n’a sa propre qualité." },
+  "optionsSiteQualitiesHelp": { "message": "Pour donner à un site sa propre qualité, activez Uniquement sur ce site dans le panneau et choisissez la qualité. Les sous-domaines sont inclus." },
+  "optionsRemove": { "message": "Supprimer" },
   "optionsSharpenNative": { "message": "Accentuer aussi les vidéos non agrandies" },
   "optionsSharpenNativeHelp": { "message": "En dessous du seuil, les vidéos affichées à leur résolution ou plus grandes reçoivent seulement la netteté (RCAS) au lieu de la vidéo d’origine, avec la netteté choisie dans le panneau. Les vidéos affichées plus petites que leur résolution restent natives." },
   "optionsInfo": { "message": "Infos sur la vidéo" },

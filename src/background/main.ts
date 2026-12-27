@@ -1,6 +1,15 @@
 // Background: shortcuts, per-tab badge, the tab's site for content scripts, onboarding.
 import { QUALITIES } from '../core/modes';
-import { isSiteEnabled, loadSettings, normalizeHost, onSettingsChanged, updateSettings, type Settings } from '../shared/settings';
+import {
+  isSiteEnabled,
+  loadSettings,
+  normalizeHost,
+  onSettingsChanged,
+  qualityOn,
+  setQualityOn,
+  updateSettings,
+  type Settings,
+} from '../shared/settings';
 import { hasSiteAccess, openOnboarding } from '../shared/permissions';
 import { log } from '../shared/log';
 import type { Message } from '../shared/messages';
@@ -36,18 +45,25 @@ browser.runtime.onMessage.addListener((message: Message, sender) => {
   if (message?.type === 'get-site') return Promise.resolve(normalizeHost(sender.tab?.url));
 });
 
-/** Shortcuts: each change starts from the current value, queued (see updateSettings). */
-const COMMANDS: Record<string, (s: Settings) => Partial<Settings>> = {
+/**
+ * Shortcuts: each change starts from the current value, queued (see updateSettings). `host` is
+ * the active tab's site: the quality shortcut changes that site's quality when it has its own.
+ */
+const COMMANDS: Record<string, (s: Settings, host: string | null) => Partial<Settings>> = {
   toggle: (s) => ({ enabled: !s.enabled }),
-  'toggle-quality': (s) => ({ quality: QUALITIES[(QUALITIES.indexOf(s.quality) + 1) % QUALITIES.length], enabled: true }),
+  'toggle-quality': (s, host) => {
+    const next = QUALITIES[(QUALITIES.indexOf(qualityOn(s, host)) + 1) % QUALITIES.length];
+    return { ...setQualityOn(s, host, next), enabled: true };
+  },
   'toggle-info': (s) => ({ showInfo: !s.showInfo }),
   'toggle-compare': (s) => ({ compare: !s.compare }),
   'toggle-deband': (s) => ({ deband: !s.deband }),
 };
 
-browser.commands.onCommand.addListener((command) => {
+browser.commands.onCommand.addListener((command, tab) => {
   const change = COMMANDS[command];
-  if (change) updateSettings(change);
+  const host = normalizeHost(tab?.url);
+  if (change) updateSettings((s) => change(s, host));
 });
 
 browser.runtime.onInstalled.addListener(async ({ reason }) => {
